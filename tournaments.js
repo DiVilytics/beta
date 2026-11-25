@@ -451,7 +451,8 @@ function tnToggleOptions() {
 // in bold; section opens it at that option's.
 async function tnHelp(section) {
   const help = await loadTournamentHelp();
-  document.getElementById('tnHelpBody').innerHTML = Object.entries(help).map(([id, { title, paras }]) => `
+  // The game rules' section: the beta's (the release has no such option yet).
+  document.getElementById('tnHelpBody').innerHTML = Object.entries(help).filter(([id]) => IS_BETA || id !== 'rules').map(([id, { title, paras }]) => `
     <section class="tn-help-section" id="tnHelp-${id}">
       <h4>${_esc(title)}</h4>
       ${paras.map(p => `<p>${_esc(p).replace(/^[^:.;,]{1,24}:/, '<strong>$&</strong>')}</p>`).join('')}

@@ -13,7 +13,8 @@ let tnFormFor  = null;        // the form edits this tournament's settings (null
 // A new tournament's options (decided 2026-11-24: Swiss, Rotation, Buchholz
 // first). An existing one keeps its own: these are the form's starting point.
 const TN_NEW = { format: 'points', table_split: 'even', pairing: 'swiss', play_order: 'rotation', scoring: 'borda', bye: 'half', final: 'off',
-  villain_match: 'any', villain_repeats: 'avoid', tiebreaks: ['opponents', 'firsts'] };
+  villain_match: 'any', villain_repeats: 'avoid', tiebreaks: ['opponents', 'firsts'],
+  game_rules: GAME_RULES_DEFAULT };   // the beta's game rules (game-card.js): New Game's first choice
 const tnRule   = { ...TN_NEW, tiebreaks: [...TN_NEW.tiebreaks] };
 let   tnCustom = {};   // the custom scoring's points, { n: row } for every table size, 1st first
 
@@ -91,6 +92,8 @@ function _tnFillSettings(tour) {
   tnRule.villain_match = tour?.villain_match || TN_NEW.villain_match;
   tnRule.villain_repeats = tour?.villain_repeats || TN_NEW.villain_repeats;
   tnRule.tiebreaks = tour ? [...(tour.tiebreaks?.length ? tour.tiebreaks : TN_TIEBREAKS_DEFAULT)] : [...TN_NEW.tiebreaks];
+  // The game rules (beta): the tournament's (null: not recorded), or a new one's default.
+  tnRule.game_rules = IS_BETA && tour ? tour.rules ?? null : TN_NEW.game_rules;
   // Advanced options open by themselves when one differs from a new tournament's.
   tnAdvOpen = _tnAdvDiffers();
   tnCustom = tour?.custom_points?.length ? tournamentCustomRows(tour) : _tnCustomRows(tour?.table_size || 4);
@@ -198,7 +201,7 @@ function _tnApplyDraft(d) {
   if (d.date) document.getElementById('tnDate').value = d.date;
   if (d.size)   document.getElementById('tnSize').value = d.size;
   if (d.stages) document.getElementById('tnStages').value = d.stages;
-  for (const k of Object.keys(tnRule)) if (d.rule?.[k]) tnRule[k] = d.rule[k];
+  for (const k of Object.keys(tnRule)) if (d.rule?.[k] || (k === 'game_rules' && d.rule && k in d.rule)) tnRule[k] = d.rule[k];   // game rules: null too
   if (d.advance) _tnAdvanceOptions(Number(d.advance));
   tnAdvOpen = tnAdvOpen || _tnAdvDiffers();
   if (d.custom) tnCustom = d.custom;
@@ -264,6 +267,23 @@ function _tnRenderRules() {
   _tnRenderAdvanced();
 }
 
+// The game rules (beta): Competitive only with tables of 2; another table size
+// sets them back to not recorded.
+let _tnLastCompetitive = GAME_RULES_COMPETITIVE;
+function tnRulesPreset(id) { tnRule.game_rules = gameRulesPick(id, _tnLastCompetitive); _tnRenderAdvanced(); _tnSaveDraft?.(); }
+function tnRulesOption(key, value) {
+  if (tnRule.game_rules?.preset !== 'competitive') return;
+  tnRule.game_rules = _tnLastCompetitive = { ...tnRule.game_rules, [key]: value };
+  _tnRenderAdvanced(); _tnSaveDraft?.();
+}
+function _tnRenderGameRules() {
+  const box = document.getElementById('tnGameRules');
+  if (!box || !IS_BETA) return;
+  const two = _tnFormSize() === 2;
+  if (tnRule.game_rules?.preset === 'competitive' && !two) tnRule.game_rules = null;
+  box.innerHTML = gameRulesFieldHTML(tnRule.game_rules, { two, fn: 'tnRules' });
+}
+
 // ── Advanced options ──
 // Tables, pairing, play order, scoring, bye, tiebreaks and the villains'
 // options, folded under Advanced options with a summary of what's set; open
@@ -288,7 +308,9 @@ function _tnRenderAdvanced() {
   const ko = _tnFormKo();
   const name = (rules, id) => t((rules[id] || Object.values(rules)[0]).name);
   const opt = (label, value) => `<strong>${_esc(t(label))}:</strong> ${_esc(value)}`;   // the name in bold
+  _tnRenderGameRules();
   const parts = [
+    IS_BETA ? opt('Rules', gameRulesText(tnRule.game_rules)) : null,
     ko ? null : opt('Tables', name(TOURNAMENT_SPLITS, tnRule.table_split)),
     ko ? null : opt('Pairing', name(TOURNAMENT_PAIRINGS, tnRule.pairing)),
     opt('Play order', name(TOURNAMENT_PLAY_ORDERS, tnRule.play_order)),
@@ -751,6 +773,8 @@ function _tnReadForm() {
   ]) {
     if (value !== dflt || (tnFormFor && (tnFormFor[key] ?? dflt) !== value)) row[key] = value;
   }
+  // The game rules (beta): written on a new tournament, or when they changed.
+  if (IS_BETA && (!tnFormFor || JSON.stringify(tnRule.game_rules) !== JSON.stringify(tnFormFor.rules ?? null))) row.rules = tnRule.game_rules;
   const tbs = JSON.stringify(tnRule.tiebreaks);
   if (tbs !== JSON.stringify(TN_TIEBREAKS_DEFAULT) || (tnFormFor && tbs !== JSON.stringify(tnFormFor.tiebreaks?.length ? tnFormFor.tiebreaks : TN_TIEBREAKS_DEFAULT))) row.tiebreaks = [...tnRule.tiebreaks];   // the database's default: TN_TIEBREAKS_DEFAULT
   // The format only for a knockout, or one that was (points is the default).

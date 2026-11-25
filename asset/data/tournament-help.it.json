@@ -53,6 +53,16 @@
       "La riserva ha una copia di ogni cattivo, salvo dove Copie indica altro (da 0 a 9; 0 lo toglie dalla riserva): le copie fanno giocare più giocatori dei cattivi, ogni copia a un tavolo diverso. I giocatori possono essere al massimo le copie nella riserva. Non si cambia più una volta iniziata la prima partita."
     ]
   },
+  "rules": {
+    "title": "Regole",
+    "paras": [
+      "Le regole con cui si gioca ogni partita dei tavoli, salvate con ciascuna partita.",
+      "The Worst Takes It All: si parte dal luogo più a sinistra; Potere per posto (il 1º giocatore 0, il 2º +1, il 3º e il 4º +2, il 5º e il 6º +3).",
+      "Introduction to Evil: si parte dal ritratto del proprio cattivo; 2 Potere a testa.",
+      "Competitivo: solo per tavoli da 2. Dove partono entrambi (ritratto o più a sinistra), il loro Potere iniziale (0 o 2), e cosa riceve il 2º giocatore: +1 Potere, un mulligan (si mettono da parte le carte che si vuole della mano iniziale, si pesca fino a 4, si rimescolano nel mazzo quelle messe da parte), entrambi o nessuno.",
+      "Non registrate: le partite non dicono con quali regole si è giocato."
+    ]
+  },
   "tables": {
     "title": "Tavoli",
     "paras": [

@@ -175,6 +175,13 @@
     </button>
     <p class="modal-hint tn-rule-hint tn-fixed" id="tnAdvSummary"></p>
     <div class="exclude-body tn-advanced tn-fixed" id="tnAdvanced">
+      <!-- The game rules of every table's game (beta, GAME_RULES_SPEC.md): the
+           field from game-card.js; Competitive only with tables of 2. -->
+      <div class="section-label tn-adv-label beta-only" data-i18n>Game rules</div>
+      <div class="field tn-fixed beta-only" data-help="rules">
+        <label data-i18n>Rules</label>
+        <div id="tnGameRules"></div>
+      </div>
       <!-- A knockout's bracket makes its tables: of this section, only Play order. -->
       <div class="section-label tn-adv-label tn-points-only" data-i18n>Tables and pairing</div>
       <div class="section-label tn-adv-label tn-ko-only" data-i18n>Tables</div>

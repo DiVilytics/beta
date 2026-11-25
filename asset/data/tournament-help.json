@@ -53,6 +53,16 @@
       "The draw pool has one copy of each villain, unless Copies says otherwise (0 to 9; 0 takes it out of the pool): copies let more players than villains play, each copy at a different table. The players can be at most the copies in the pool. Fixed once the first game starts."
     ]
   },
+  "rules": {
+    "title": "Rules",
+    "paras": [
+      "The rules every table's game is played by, saved with each game.",
+      "The Worst Takes It All: start on the leftmost location; power by seat (the 1st player 0, the 2nd +1, the 3rd and 4th +2, the 5th and 6th +3).",
+      "Introduction to Evil: start on your villain's portrait; 2 power each.",
+      "Competitive: for tables of 2 only. Where both start (portrait or leftmost), their starting power (0 or 2), and what the 2nd player gets: +1 power, a mulligan (set aside any cards of the starting hand, draw back up to 4, shuffle the set-aside ones into the deck), both or neither.",
+      "Not recorded: the games don't say which rules they were played by."
+    ]
+  },
   "tables": {
     "title": "Tables",
     "paras": [
