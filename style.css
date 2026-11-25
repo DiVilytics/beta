@@ -3675,7 +3675,9 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 /* New Game's rules (beta): folded like the draw pool; their summary on the
    toggle; Competitive's choices in rows. */
 .ng-rules { margin-bottom: 14px; }
-.rules-summary { font-size: calc(12px * var(--ts)); color: var(--muted); margin-right: 8px; text-align: right; }
+/* As tall as the fields beside it (Location: 38px). */
+.ng-rules .exclude-toggle { height: 38px; padding: 0 12px; box-sizing: border-box; }
+.ng-rules .rules-summary { margin: 6px 0 0; }
 .rules-select { width: 100%; margin-bottom: 6px; }
 .rules-hint { margin: 4px 0 8px; }
 .rules-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }

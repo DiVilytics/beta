@@ -180,7 +180,7 @@ function render() {
     <div class="claim-game-info">
       <div class="claim-date">${fmtGameDate(claimGame)}</div>
       ${meta ? `<div class="claim-meta">${meta}</div>` : ''}
-      ${claimGame.rules ? `<div class="claim-meta">${t('Rules: {rules}', { rules: _esc(gameRulesText(claimGame.rules)) })}</div>` : ''}
+      ${claimGame.rules ? `<div class="claim-meta">${gameRulesSummaryHTML(claimGame.rules)}</div>` : ''}
       ${claimGame.tournament ? `<div class="claim-meta"><a class="tn-game-link" href="tournaments.html?t=${claimGame.tournament.id}">🏟️ ${[_esc(claimGame.tournament.name), t('Stage {n}', { n: claimGame.tournament.stage }), t('Table {n}', { n: claimGame.tournament.tableNo })].join(' | ')}</a></div>` : ''}
     </div>
     <div class="claim-share-row">

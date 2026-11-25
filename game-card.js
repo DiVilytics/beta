@@ -29,6 +29,21 @@ function gameRulesText(r) {
   parts.push(comp.length ? t('2nd player: {what}', { what: comp.join(t(' and ')) }) : t('nothing for the 2nd player'));
   return `${_rulesName('competitive')}: ${parts.join(', ')}`;
 }
+// The rules, compact, each part's name in bold (as the tournament form's
+// summary): "Rules: Competitive (1 vs 1) | Location: Portrait | Power: 0 | 2nd
+// player: +1 power, mulligan". Parts, to join or to add to another summary.
+function gameRulesSummaryParts(r) {
+  const b = (label, value) => `<strong>${_esc(t(label))}:</strong> ${_esc(value)}`;
+  const parts = [b('Rules', r && GAME_RULES[r.preset] ? _rulesName(r.preset) : t('Not recorded'))];
+  if (r?.preset === 'competitive') {
+    const comp = [r.plus1 ? t('+1 power') : null, r.mulligan ? t('mulligan') : null].filter(Boolean);
+    parts.push(b('Location', r.location === 'leftmost' ? t('Leftmost') : t('Portrait')), b('Power', String(r.power)),
+      b('2nd player', comp.length ? comp.join(', ') : t('nothing')));
+  }
+  return parts;
+}
+const gameRulesSummaryHTML = r => gameRulesSummaryParts(r).join(' | ');
+
 // A card's or a page's tag: the short name, the whole rules on hover.
 function gameRulesTagHTML(r) {
   if (!r || !GAME_RULES[r.preset]) return '';

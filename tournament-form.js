@@ -310,7 +310,7 @@ function _tnRenderAdvanced() {
   const opt = (label, value) => `<strong>${_esc(t(label))}:</strong> ${_esc(value)}`;   // the name in bold
   _tnRenderGameRules();
   const parts = [
-    IS_BETA ? opt('Rules', gameRulesText(tnRule.game_rules)) : null,
+    ...(IS_BETA ? gameRulesSummaryParts(tnRule.game_rules) : []),   // Rules (and Competitive's parts), as below
     ko ? null : opt('Tables', name(TOURNAMENT_SPLITS, tnRule.table_split)),
     ko ? null : opt('Pairing', name(TOURNAMENT_PAIRINGS, tnRule.pairing)),
     opt('Play order', name(TOURNAMENT_PLAY_ORDERS, tnRule.play_order)),

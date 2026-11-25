@@ -1095,6 +1095,7 @@ function _ngEffectiveRules() {
 function toggleRules() {
   const open = document.getElementById('rulesBody').classList.toggle('open');
   document.getElementById('rulesChevron').classList.toggle('open', open);
+  setVisible('rulesSummary', !open);
 }
 
 function ngRulesPreset(id) {
@@ -1118,7 +1119,7 @@ function _renderRules() {
   if (!document.getElementById('ngRules')) return;
   setVisible('ngRules', IS_BETA && !soloMode);
   const two = orderSlots.length === 2;
-  document.getElementById('rulesSummary').textContent = gameRulesText(_ngEffectiveRules());
+  document.getElementById('rulesSummary').innerHTML = gameRulesSummaryHTML(_ngEffectiveRules());
   document.getElementById('rulesBody').innerHTML = gameRulesFieldHTML(ngRules, { two, fn: 'ngRules',
     note: ngRules?.preset === 'competitive' && !two ? t('Competitive is for 2 players: this game takes The Worst Takes It All.') : '' });
 }
