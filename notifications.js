@@ -38,7 +38,12 @@ function _ntSwitchHTML() {
 let ntInvites = [];   // [{ id, created_at, inviter, name, pid, games: [g, newest first], seats: { gameId: [seat] } }]
 let ntMore = false;   // more invitations after these
 
+// Each load has its number: one overtaken by a newer (signing in and the
+// switch at once) is dropped, so an invitation is never listed twice.
+let ntLoadNo = 0;
+
 async function ntLoad() {
+  const no = ++ntLoadNo;
   const root = document.getElementById('ntRoot');
   root.classList.remove('spinner');
   const me = getCurrentUser();
@@ -49,7 +54,8 @@ async function ntLoad() {
   }
   document.getElementById('ntSwitch').innerHTML = _ntSwitchHTML();
   ntInvites = [];
-  const ok = await ntLoadPage();
+  const ok = await ntLoadPage(no);
+  if (no !== ntLoadNo) return;   // a newer load draws the list
   if (!ok) { root.innerHTML = loadErrorHTML(t('Could not load your notifications.')); return; }
   if (!ntInvites.length) {
     root.innerHTML = ntMode === 'sent'
@@ -61,8 +67,8 @@ async function ntLoad() {
 }
 
 // The next invitations, with their games (the shown ones' seats only) and who
-// invited; false if they couldn't load.
-async function ntLoadPage() {
+// invited; false if they couldn't load. Added only if load `no` is still the latest.
+async function ntLoadPage(no = ntLoadNo) {
   const me = getCurrentUser();
   const { data: invites, error } = await db.from('pending_invites')
     .select('id, created_at, invited_by, invited_user, pending_player_id, pending_players(name)')
@@ -88,7 +94,7 @@ async function ntLoadPage() {
     };
   });
   await ntLoadSeats(added.flatMap(i => i.games.slice(0, NT_SHOWN).map(g => [i, g.id])));
-  ntInvites.push(...added);
+  if (no === ntLoadNo) ntInvites.push(...added);
   return true;
 }
 
