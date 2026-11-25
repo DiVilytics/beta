@@ -801,6 +801,8 @@ window.I18N.it = {
     "Accept": "Accetta",
     "Show all {n} games": "Mostra tutte le {n} partite",
     "Accept all": "Accetta tutte",
+    "Competitive is for games of 2 players.": "Il Competitivo è per partite di 2 giocatori.",
+    "Rules: {rules}": "Regole: {rules}",
     "Rules": "Regole",
     "Not recorded": "Non registrate",
     "leftmost location": "luogo più a sinistra",

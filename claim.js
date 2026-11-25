@@ -180,6 +180,7 @@ function render() {
     <div class="claim-game-info">
       <div class="claim-date">${fmtGameDate(claimGame)}</div>
       ${meta ? `<div class="claim-meta">${meta}</div>` : ''}
+      ${claimGame.rules ? `<div class="claim-meta">${t('Rules: {rules}', { rules: _esc(gameRulesText(claimGame.rules)) })}</div>` : ''}
       ${claimGame.tournament ? `<div class="claim-meta"><a class="tn-game-link" href="tournaments.html?t=${claimGame.tournament.id}">🏟️ ${[_esc(claimGame.tournament.name), t('Stage {n}', { n: claimGame.tournament.stage }), t('Table {n}', { n: claimGame.tournament.tableNo })].join(' | ')}</a></div>` : ''}
     </div>
     <div class="claim-share-row">
@@ -325,6 +326,8 @@ function editGameDetails() {
   document.getElementById('editDur').value      = claimGame.duration_minutes || '';
   document.getElementById('editTurns').value    = claimGame.num_turns || '';
   document.getElementById('editTurns').max      = _maxTurns();
+  _editRules = claimGame.rules || null;
+  _renderEditRules();
   clearError('editDetailsErr');
   const btn = document.getElementById('editDetailsSaveBtn');
   btn.disabled    = false;
@@ -345,6 +348,16 @@ function _syncEditDateLink() {
   document.getElementById('editDateToggle').textContent = dateFieldLinkLabel(document.getElementById('editDate'));
 }
 
+// The rules in Edit details (beta; none in Solo): Competitive only on a game of 2.
+let _editRules = null;
+const _editRulesShown = () => IS_BETA && !claimIsSolo();
+function editRulesPreset(id) { _editRules = gameRulesPick(id, _editRules?.preset === 'competitive' ? _editRules : GAME_RULES_COMPETITIVE); _renderEditRules(); }
+function editRulesOption(key, value) { if (_editRules?.preset === 'competitive') { _editRules = { ..._editRules, [key]: value }; _renderEditRules(); } }
+function _renderEditRules() {
+  setVisible('editRulesField', _editRulesShown());
+  if (_editRulesShown()) document.getElementById('editRules').innerHTML = gameRulesFieldHTML(_editRules, { two: claimPlayers.length === 2, fn: 'editRules' });
+}
+
 async function saveGameDetails() {
   if (!claimGame) return;
 
@@ -361,11 +374,13 @@ async function saveGameDetails() {
   const sameDate = (date.played_at ? Date.parse(date.played_at) : null) === (claimGame.played_at ? Math.floor(Date.parse(claimGame.played_at) / 60000) * 60000 : null)
                 && date.time_unknown === isDateOnly(claimGame);
   // Always write the current values (a cleared field is saved as null).
+  const sameRules = JSON.stringify(_editRules) === JSON.stringify(claimGame.rules || null);
   const patch = { duration_minutes: dur, num_turns: turns, location: location,
-                  ...(sameDate ? {} : { played_at: date.played_at, time_unknown: date.time_unknown }) };
+                  ...(sameDate ? {} : { played_at: date.played_at, time_unknown: date.time_unknown }),
+                  ...(_editRulesShown() && !sameRules ? { rules: _editRules } : {}) };
 
   // No-op if nothing actually changed.
-  if (sameDate &&
+  if (sameDate && (sameRules || !_editRulesShown()) &&
       dur === (claimGame.duration_minutes || null) &&
       turns === (claimGame.num_turns || null) &&
       location === (claimGame.location || null)) {
@@ -382,7 +397,7 @@ async function saveGameDetails() {
   const { error } = await db.from('games').update(patch).eq('id', claimGame.id);
 
   if (error) {
-    showError(errEl, error.message);
+    showError(errEl, error.message?.includes('rules_two_players') ? t('Competitive is for games of 2 players.') : error.message);
     btn.disabled    = false;
     btn.textContent = t('Save Changes');
     return;

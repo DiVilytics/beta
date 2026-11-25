@@ -131,6 +131,11 @@
           <input type="number" id="editTurns" min="1" max="999" placeholder="optional" data-i18n-attr="placeholder">
         </div>
       </div>
+      <!-- The game's rules (beta; not in Solo): claim.js, the field from game-card.js. -->
+      <div class="field beta-only" id="editRulesField">
+        <label data-i18n>Rules</label>
+        <div id="editRules"></div>
+      </div>
     </div>
     <div class="sheet-footer sheet-footer-row">
       <button class="btn btn-ghost"   onclick="closeEditDetails()" data-i18n>Cancel</button>

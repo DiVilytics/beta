@@ -1097,12 +1097,12 @@ function toggleRules() {
   document.getElementById('rulesChevron').classList.toggle('open', open);
 }
 
-function setRulesPreset(id) {
-  ngRules = id === 'none' ? null : id === 'competitive' ? { ..._lastCompetitive } : { preset: id };
+function ngRulesPreset(id) {
+  ngRules = gameRulesPick(id, _lastCompetitive);
   _saveRulesPref();
 }
 
-function setRulesOption(key, value) {
+function ngRulesOption(key, value) {
   if (ngRules?.preset !== 'competitive') return;
   ngRules = { ...ngRules, [key]: value };
   _lastCompetitive = ngRules;
@@ -1115,29 +1115,12 @@ function _saveRulesPref() {
 }
 
 function _renderRules() {
-  const box = document.getElementById('ngRules');
-  if (!box) return;
+  if (!document.getElementById('ngRules')) return;
   setVisible('ngRules', IS_BETA && !soloMode);
-  const eff = _ngEffectiveRules(), two = orderSlots.length === 2;
-  document.getElementById('rulesSummary').textContent = gameRulesText(eff);
-  const on = ngRules?.preset ?? 'none';
-  const opt = (id, label, dis) => `<option value="${id}"${on === id ? ' selected' : ''}${dis ? ' disabled' : ''}>${_esc(label)}</option>`;
-  const seg = (key, opts) => `<div class="seg seg-sm">${opts.map(([v, label]) =>
-    `<button class="seg-btn${ngRules[key] === v ? ' on' : ''}" type="button" onclick='setRulesOption("${key}", ${JSON.stringify(v)})'>${_esc(label)}</button>`).join('')}</div>`;
-  const check = (key, label) => `<label class="rules-check"><input type="checkbox"${ngRules[key] ? ' checked' : ''} onchange="setRulesOption('${key}', this.checked)"> ${_esc(label)}</label>`;
-  const hint = ngRules?.preset === 'competitive' && !two ? t('Competitive is for 2 players: this game takes The Worst Takes It All.')
-    : ngRules ? t(GAME_RULES[ngRules.preset].hint) : t('The rules aren\'t saved with the game.');
-  document.getElementById('rulesBody').innerHTML = `
-    <select class="rules-select" onchange="setRulesPreset(this.value)" aria-label="${_esc(t('Rules'))}">
-      ${opt('wtia', GAME_RULES.wtia.name)}${opt('i2e', GAME_RULES.i2e.name)}
-      ${opt('competitive', t(GAME_RULES.competitive.name) + (two ? '' : ` (${t('2 players')})`), !two && on !== 'competitive')}
-      ${opt('none', t('Not recorded'))}
-    </select>
-    <p class="modal-hint rules-hint">${hint}</p>
-    ${ngRules?.preset === 'competitive' && two ? `
-      <div class="rules-row"><span class="rules-lbl">${t('Starting location')}</span>${seg('location', [['portrait', t('Portrait')], ['leftmost', t('Leftmost')]])}</div>
-      <div class="rules-row"><span class="rules-lbl">${t('Starting power')}</span>${seg('power', [[0, '0'], [2, '2']])}</div>
-      <div class="rules-row"><span class="rules-lbl">${t('2nd player')}</span>${check('plus1', t('+1 power'))}${check('mulligan', t('Mulligan'))}</div>` : ''}`;
+  const two = orderSlots.length === 2;
+  document.getElementById('rulesSummary').textContent = gameRulesText(_ngEffectiveRules());
+  document.getElementById('rulesBody').innerHTML = gameRulesFieldHTML(ngRules, { two, fn: 'ngRules',
+    note: ngRules?.preset === 'competitive' && !two ? t('Competitive is for 2 players: this game takes The Worst Takes It All.') : '' });
 }
 
 // + Add player and the player count menu.

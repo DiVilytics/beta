@@ -36,6 +36,33 @@ function gameRulesTagHTML(r) {
   return `<span class="rules-tag" title="${_esc(gameRulesText(r))}">${_esc(short)}</span>`;
 }
 
+// The rules' field (New Game, Edit details, the tournament form): the preset's
+// menu, its explanation, and Competitive's choices. r: the rules shown; two:
+// 2 players (Competitive is offered only then); fn: the page's handlers,
+// `${fn}Preset(id)` ('none': not recorded) and `${fn}Option(key, value)`.
+function gameRulesFieldHTML(r, { two = true, fn, note = '' }) {
+  const on = r?.preset ?? 'none';
+  const opt = (id, label, dis) => `<option value="${id}"${on === id ? ' selected' : ''}${dis ? ' disabled' : ''}>${_esc(label)}</option>`;
+  const seg = (key, opts) => `<div class="seg seg-sm">${opts.map(([v, label]) =>
+    `<button class="seg-btn${r[key] === v ? ' on' : ''}" type="button" onclick='${fn}Option("${key}", ${JSON.stringify(v)})'>${_esc(label)}</button>`).join('')}</div>`;
+  const check = (key, label) => `<label class="rules-check"><input type="checkbox"${r[key] ? ' checked' : ''} onchange="${fn}Option('${key}', this.checked)"> ${_esc(label)}</label>`;
+  const hint = note || (r ? t(GAME_RULES[r.preset].hint) : t('The rules aren\'t saved with the game.'));
+  return `
+    <select class="rules-select" onchange="${fn}Preset(this.value)" aria-label="${_esc(t('Rules'))}">
+      ${opt('wtia', GAME_RULES.wtia.name)}${opt('i2e', GAME_RULES.i2e.name)}
+      ${opt('competitive', t(GAME_RULES.competitive.name) + (two ? '' : ` (${t('2 players')})`), !two && on !== 'competitive')}
+      ${opt('none', t('Not recorded'))}
+    </select>
+    <p class="modal-hint rules-hint">${hint}</p>
+    ${r?.preset === 'competitive' && two ? `
+      <div class="rules-row"><span class="rules-lbl">${t('Starting location')}</span>${seg('location', [['portrait', t('Portrait')], ['leftmost', t('Leftmost')]])}</div>
+      <div class="rules-row"><span class="rules-lbl">${t('Starting power')}</span>${seg('power', [[0, '0'], [2, '2']])}</div>
+      <div class="rules-row"><span class="rules-lbl">${t('2nd player')}</span>${check('plus1', t('+1 power'))}${check('mulligan', t('Mulligan'))}</div>` : ''}`;
+}
+// The rules after picking a preset: Competitive with its last details.
+const gameRulesPick = (id, lastCompetitive = GAME_RULES_COMPETITIVE) =>
+  id === 'none' ? null : id === 'competitive' ? { ...lastCompetitive } : { preset: id };
+
 // Centralizes "what's this user's relationship to this game?" so callers
 // don't re-derive the same booleans inline. Pass the current user object
 // (typically `getCurrentUser()`); a missing user yields all-false.
