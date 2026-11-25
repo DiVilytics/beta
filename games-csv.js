@@ -23,10 +23,12 @@
 //   Winner    yes / no, one yes (Solo: yes is won, no is lost).
 //   Solo      yes / no; a solo game is one row, yours, with its Solo Difficulty.
 //   Solo Difficulty  Easy / Medium / Hard, solo only.
+//   Rules     (the beta) how it was set up: wtia, i2e, or competitive; leftmost;
+//             2; +1; mulligan (2 players); empty: not recorded (game-card.js).
 // Depends on db.js, ui.js (overlays), solo.js (SOLO_LEVELS) and shared.js
 // (the signed-in user and profile).
 
-const GAMES_CSV_HEADER = ['Game ID', 'Date', 'Time zone', 'Location', 'Duration (min)', 'Rounds', 'Player', 'Villain', 'Seat', 'Winner', 'Solo', 'Solo Difficulty'];
+const GAMES_CSV_HEADER = ['Game ID', 'Date', 'Time zone', 'Location', 'Duration (min)', 'Rounds', 'Player', 'Villain', 'Seat', 'Winner', 'Solo', 'Solo Difficulty', ...(IS_BETA ? ['Rules'] : [])];   // Rules: the beta's game rules
 const GAMES_CSV_MAX_GAMES = 2000;   // per file: larger files go in parts
 const GAMES_CSV_LEVELS    = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };   // a solo game's level, as written
 
@@ -143,7 +145,7 @@ async function checkGamesCsv(text) {
   for (const [id, rs] of byId) {
     if (existing.has(id.toLowerCase())) { skipped.push(id); continue; }
     const first = rs[0], at = first.line;
-    const sameGame = ['Date', 'Time zone', 'Location', 'Duration (min)', 'Rounds', 'Solo', 'Solo Difficulty'];
+    const sameGame = ['Date', 'Time zone', 'Location', 'Duration (min)', 'Rounds', 'Solo', 'Solo Difficulty', ...(IS_BETA ? ['Rules'] : [])];
     const differ = sameGame.find(h => rs.some(r => r.v[h] !== first.v[h]));
     if (differ) { err(at, t('Game {id}: its rows have different values in {column}.', { id, column: differ })); continue; }
 
@@ -171,6 +173,11 @@ async function checkGamesCsv(text) {
     const dur   = whole('Duration (min)');
     const turns = whole('Rounds', solo && level ? SOLO_LEVELS[level].turns : Infinity);
     if (g.Location.length > 60) err(at, t('Game {id}: the location is longer than 60 characters.', { id }));
+    // The beta's game rules: one of the presets, none in Solo, Competitive at 2.
+    const rules = IS_BETA ? gameRulesFromCsv(g.Rules) : { rules: null };
+    if (!rules) err(at, t('Game {id}: {value} is not a rule set (wtia, i2e, or competitive; leftmost; 2; +1; mulligan).', { id, value: g.Rules }));
+    else if (rules.rules && solo) err(at, t('Game {id}: a solo game has no Rules.', { id }));
+    else if (rules.rules?.preset === 'competitive' && rs.length !== 2) err(at, t('Game {id}: competitive is for 2 players.', { id }));
 
     // Its seats.
     const ps = [];
@@ -201,7 +208,7 @@ async function checkGamesCsv(text) {
     }
 
     games.push({
-      game: { played_at: when?.played_at ?? null, time_unknown: !!when?.time_unknown, time_zone: when?.played_at ? zone : null, duration_minutes: dur, num_turns: turns, location: g.Location || null,
+      game: { ...(rules?.rules ? { rules: rules.rules } : {}), played_at: when?.played_at ?? null, time_unknown: !!when?.time_unknown, time_zone: when?.played_at ? zone : null, duration_minutes: dur, num_turns: turns, location: g.Location || null,
               ...(solo ? { variant: 'solo', solo_level: level } : {}) },
       // Solo: the one seat is yours, as in New Game.
       seats: ps.map(p => ({ character: p.character, is_winner: p.is_winner, mine: solo || p.isMe, name: solo ? null : p.name, line: p.line,
@@ -280,19 +287,19 @@ async function uploadGames(games, fileName) {
 // picked: what's wrong (nothing uploaded), or the summary and Upload.
 
 const _GAMES_CSV_EXAMPLE = [
-  ['1', '2026-10-12 21:30', 'Europe/Rome', 'Home', '75', '9', '', 'Maleficent', '1', 'no', 'no', ''],
-  ['1', '2026-10-12 21:30', 'Europe/Rome', 'Home', '75', '9', 'NICK', 'Captain Hook', '2', 'yes', 'no', ''],
-  ['1', '2026-10-12 21:30', 'Europe/Rome', 'Home', '75', '9', '', 'Ursula [I2E]', '3', 'no', 'no', ''],
-  ['2', '', '', '', '', '', 'NICK', 'Jafar', '', 'no', 'no', ''],
-  ['2', '', '', '', '', '', '', 'Hades', '', 'yes', 'no', ''],
-  ['3', '', '', '', '40', '14', 'NICK', 'Yzma', '', 'yes', 'yes', 'Medium'],
+  ['1', '2026-10-12 21:30', 'Europe/Rome', 'Home', '75', '9', '', 'Maleficent', '1', 'no', 'no', '', 'wtia'],
+  ['1', '2026-10-12 21:30', 'Europe/Rome', 'Home', '75', '9', 'NICK', 'Captain Hook', '2', 'yes', 'no', '', 'wtia'],
+  ['1', '2026-10-12 21:30', 'Europe/Rome', 'Home', '75', '9', '', 'Ursula [I2E]', '3', 'no', 'no', '', 'wtia'],
+  ['2', '', '', '', '', '', 'NICK', 'Jafar', '', 'no', 'no', '', 'competitive; +1'],
+  ['2', '', '', '', '', '', '', 'Hades', '', 'yes', 'no', '', 'competitive; +1'],
+  ['3', '', '', '', '40', '14', 'NICK', 'Yzma', '', 'yes', 'yes', 'Medium', ''],
 ];
 let _gamesCsvChecked = null;
 
 function openUploadGames() {
   const body = infoSheet('uploadGamesOverlay', t('Upload games'));
   const nick = getCurrentProfile()?.nickname || t('your nickname');
-  const ex = _GAMES_CSV_EXAMPLE.map(r => r.map(c => c === 'NICK' ? nick : c));
+  const ex = _GAMES_CSV_EXAMPLE.map(r => r.slice(0, GAMES_CSV_HEADER.length).map(c => c === 'NICK' ? nick : c));   // the release: no Rules
   const p = s => `<p class="modal-hint">${s}</p>`;
   const cols = [
     ['Game ID', t('Groups the rows of one game: any label for a new game (1, 2, 3...). A game already in DiVilytics (its ID from a download) is skipped.')],
@@ -307,6 +314,7 @@ function openUploadGames() {
     ['Winner', t('yes or no: one yes per game (Solo: yes if you won).')],
     ['Solo', t('yes or no. A solo game is one row, yours.')],
     ['Solo Difficulty', t('Solo only: Easy, Medium or Hard.')],
+    ...(IS_BETA ? [['Rules', t('Optional: wtia (The Worst Takes It All), i2e (Introduction to Evil), or competitive (2 players) with leftmost, 2, +1 and mulligan as played, separated by ;. Empty: not recorded.')]] : []),
   ];
   body.innerHTML =
     p(t('Add games from a CSV file in the format of <em>Download my data</em>: one row per player per game, these columns in this order. The file is checked first: if a row is wrong, nothing is uploaded.')) +

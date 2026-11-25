@@ -272,6 +272,7 @@ async function exportMyData() {
           p.is_winner ? 'yes' : 'no',
           g.variant === 'solo' ? 'yes' : 'no',
           GAMES_CSV_LEVELS[g.solo_level] || '',   // a solo game's level (solo.js)
+          ...(IS_BETA ? [gameRulesToCsv(g.rules)] : []),   // the beta's game rules (game-card.js)
         ]);
       }
     }

@@ -59,6 +59,32 @@ function gameRulesFieldHTML(r, { two = true, fn, note = '' }) {
       <div class="rules-row"><span class="rules-lbl">${t('Starting power')}</span>${seg('power', [[0, '0'], [2, '2']])}</div>
       <div class="rules-row"><span class="rules-lbl">${t('2nd player')}</span>${check('plus1', t('+1 power'))}${check('mulligan', t('Mulligan'))}</div>` : ''}`;
 }
+// The CSV's Rules column (games-csv.js, account.js): '' not recorded, 'wtia',
+// 'i2e', or 'competitive' with its parts after ';' in any order: 'leftmost'
+// (else portrait), '2' (else 0 power), '+1', 'mulligan'. Read: { rules } or
+// undefined for a value it isn't; written as it reads back.
+function gameRulesFromCsv(v) {
+  const parts = String(v || '').toLowerCase().split(';').map(x => x.trim()).filter(Boolean);
+  if (!parts.length) return { rules: null };
+  const [preset, ...rest] = parts;
+  if ((preset === 'wtia' || preset === 'i2e') && !rest.length) return { rules: { preset } };
+  if (preset !== 'competitive') return undefined;
+  const r = { preset, location: 'portrait', power: 0, plus1: false, mulligan: false };
+  for (const x of rest) {
+    if (x === 'leftmost' || x === 'portrait') r.location = x;
+    else if (x === '0' || x === '2') r.power = Number(x);
+    else if (x === '+1') r.plus1 = true;
+    else if (x === 'mulligan') r.mulligan = true;
+    else return undefined;
+  }
+  return { rules: r };
+}
+function gameRulesToCsv(r) {
+  if (!r || !GAME_RULES[r.preset]) return '';
+  if (r.preset !== 'competitive') return r.preset;
+  return ['competitive', r.location, String(r.power), r.plus1 ? '+1' : null, r.mulligan ? 'mulligan' : null].filter(Boolean).join('; ');
+}
+
 // The rules after picking a preset: Competitive with its last details.
 const gameRulesPick = (id, lastCompetitive = GAME_RULES_COMPETITIVE) =>
   id === 'none' ? null : id === 'competitive' ? { ...lastCompetitive } : { preset: id };
