@@ -3125,6 +3125,8 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   line-height: 1.45;
 }
 
+/* A paragraph of its own in a step (the beta's, apart from the step's text). */
+.home-step-body .tut-more { margin-top: 14px; }
 .home-step-body strong {
   font-size: calc(13px * var(--ts));
   font-weight: 600;

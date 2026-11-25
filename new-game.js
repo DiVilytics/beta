@@ -156,6 +156,7 @@ function startNewGameTour() {
   if (pastGame) setPastGame(false);
   if (soloMode) _setSolo(false);
   if (document.getElementById('excludeBody')?.classList.contains('open')) toggleExclude();
+  if (document.getElementById('rulesBody')?.classList.contains('open')) toggleRules();
   const pool = _tourPool();
   orderSlots = Array.from({ length: 4 }, (_, i) => ({ id: orderNextId++, char: pool[i] || '', isMe: i === 0 && !!getCurrentUser(), isWinner: false }));
   orderUnknown = false;
@@ -170,6 +171,7 @@ function startNewGameTour() {
   startTour([
     { el: '#ngModeSeg', prep: past(false), text: t('<b>Play now</b> is for a game about to start: the timer sets its date and how long it lasted. <b>Past game</b> records one played earlier. Switching keeps the villains, the players and their order.') },
     { el: ['#fDateRow', '#durRoundsRow'], prep: past(true), text: t('In <b>Past game</b>, the date and time: <b>No time</b> if you only remember the day, <b>No date</b> if not even that. The duration and rounds are optional.') },
+    { el: ['#rulesToggle', '#rulesSummary'], prep: past(false), text: t('<b>Rules</b> (folded, what\'s set on the line under it): The Worst Takes It All (the original box), Introduction to Evil, or Competitive for 2 players. The next game starts with the same.') },
     { el: '.draw-mode-row', prep: past(false), text: t('The <b>draw pool</b>: the villains that can be drawn (narrow it to your boxes or to a pace). Beside it, the number of players.') },
     { el: '#lineupBtns', prep: form, text: t('<b>Draw villains</b> fills the rows from the draw pool (<b>Redraw all</b> once every row has one); <b>Random order</b> then shuffles the seats.') },
     { el: ['#orderSlots', '#orderAddBtn'], prep: form, text: t('A row per player, in play order. Pick the villain or tap 🎲 to draw one; ❌ removes the row, 👤 marks you and 👑 the winner; ⠿ drags a row to another seat. <b>+ Add player</b> adds a row.') },
