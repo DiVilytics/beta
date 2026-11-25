@@ -3668,3 +3668,16 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .up-search input { width: 100%; }
 .up-search .cs-dropdown { position: static; box-shadow: none; margin-top: 6px; }
 .csv-unknown { margin: 6px 0; }
+
+/* A game's rules (beta): its preset's short name among a card's details, the whole on hover. */
+.rules-tag { color: var(--muted); }
+
+/* New Game's rules (beta): folded like the draw pool; their summary on the
+   toggle; Competitive's choices in rows. */
+.ng-rules { margin-bottom: 14px; }
+.rules-summary { font-size: calc(12px * var(--ts)); color: var(--muted); margin-right: 8px; text-align: right; }
+.rules-select { width: 100%; margin-bottom: 6px; }
+.rules-hint { margin: 4px 0 8px; }
+.rules-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.rules-lbl { min-width: 110px; font-size: calc(12px * var(--ts)); font-weight: 600; color: var(--muted); }
+.rules-check { display: inline-flex; align-items: center; gap: 5px; font-size: calc(13px * var(--ts)); margin-right: 10px; }

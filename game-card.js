@@ -3,6 +3,39 @@
 // the role helper that decides what a given user may do with a game. Depends on
 // `fmtDuration` / `fmtDateTime` / `charImgHTML` (ui.js) and `_esc` (db.js).
 
+// ── GAME RULES (beta: GAME_RULES_SPEC.md) ────────────────────────────────────
+// How a game was set up: one of three presets, or not recorded (null: every
+// game before them, and imports that don't say). games.rules / tournaments.rules:
+//   { preset: 'wtia' }   The Worst Takes It All: leftmost location, power by seat
+//   { preset: 'i2e' }    Introduction to Evil: portrait, 2 power each
+//   { preset: 'competitive', location: 'portrait'|'leftmost', power: 0|2,
+//     plus1: bool, mulligan: bool }   1 vs 1 only: the 2nd player's compensation
+// The boxes' names stay in English in every language.
+const GAME_RULES = {
+  wtia:        { name: 'The Worst Takes It All', short: 'WTIA', hint: 'Start on the leftmost location. Power by seat: the 1st player 0, the 2nd +1, the 3rd and 4th +2, the 5th and 6th +3.' },
+  i2e:         { name: 'Introduction to Evil',   short: 'I2E',  hint: 'Start on your villain\'s portrait. 2 power each.' },
+  competitive: { name: 'Competitive (1 vs 1)',   short: 'Competitive', hint: 'For 2 players: choose where both start, their starting power, and what the 2nd player gets (+1 power, a mulligan).' },
+};
+const GAME_RULES_DEFAULT = { preset: 'wtia' };   // New Game's first choice
+const GAME_RULES_COMPETITIVE = { preset: 'competitive', location: 'portrait', power: 0, plus1: true, mulligan: false };
+const _rulesName = id => id === 'competitive' ? t(GAME_RULES[id].name) : GAME_RULES[id].name;   // boxes: as printed
+
+// The rules in words: the preset's name, and Competitive's details.
+function gameRulesText(r) {
+  if (!r || !GAME_RULES[r.preset]) return t('Not recorded');
+  if (r.preset !== 'competitive') return _rulesName(r.preset);
+  const parts = [r.location === 'leftmost' ? t('leftmost location') : t('portrait'), t('{n} power each', { n: r.power })];
+  const comp = [r.plus1 ? t('+1 power') : null, r.mulligan ? t('mulligan') : null].filter(Boolean);
+  parts.push(comp.length ? t('2nd player: {what}', { what: comp.join(t(' and ')) }) : t('nothing for the 2nd player'));
+  return `${_rulesName('competitive')}: ${parts.join(', ')}`;
+}
+// A card's or a page's tag: the short name, the whole rules on hover.
+function gameRulesTagHTML(r) {
+  if (!r || !GAME_RULES[r.preset]) return '';
+  const short = r.preset === 'competitive' ? t(GAME_RULES.competitive.short) : GAME_RULES[r.preset].short;
+  return `<span class="rules-tag" title="${_esc(gameRulesText(r))}">${_esc(short)}</span>`;
+}
+
 // Centralizes "what's this user's relationship to this game?" so callers
 // don't re-derive the same booleans inline. Pass the current user object
 // (typically `getCurrentUser()`); a missing user yields all-false.
@@ -53,6 +86,7 @@ function buildGameCardHTML(g, gp, { isSelf = () => false, actions = '', location
     locationPart,
     level ? (soloLabel ? t('Solo') : null) : `${gp.length}p`,
     level ? soloLevelTagHTML(level) : null,
+    gameRulesTagHTML(g.rules) || null,
   ].filter(Boolean);
   // Rows layout: the details may wrap, so they go in as separate items that
   // layoutGameCardMeta() splits into lines without a "|" at either end.

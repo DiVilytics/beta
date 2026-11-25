@@ -1070,12 +1070,83 @@ function liveMediaLines() {
   };
 }
 
+// ── RULES (beta: GAME_RULES_SPEC.md) ─────────────────────────────────────────
+// The game's rules (game-card.js: GAME_RULES): The Worst Takes It All the first
+// time, then the last choice, remembered on this browser (Competitive's
+// details too). Competitive only with 2 players: with more the game takes The
+// Worst Takes It All, and Competitive comes back at 2. None in Solo.
+const RULES_KEY = 'divilytics_game_rules';
+let ngRules = (() => {
+  try {
+    const saved = localStorage.getItem(RULES_KEY);   // nothing saved yet: the default
+    if (saved !== null) { const r = JSON.parse(saved); if (r === null || GAME_RULES[r?.preset]) return r; }
+  } catch (_) {}
+  return GAME_RULES_DEFAULT;
+})();
+let _lastCompetitive = ngRules?.preset === 'competitive' ? ngRules : GAME_RULES_COMPETITIVE;
+
+// The rules this game gets now (null: not recorded).
+function _ngEffectiveRules() {
+  if (!IS_BETA || soloMode) return null;
+  if (ngRules?.preset === 'competitive' && orderSlots.length !== 2) return GAME_RULES_DEFAULT;
+  return ngRules;
+}
+
+function toggleRules() {
+  const open = document.getElementById('rulesBody').classList.toggle('open');
+  document.getElementById('rulesChevron').classList.toggle('open', open);
+}
+
+function setRulesPreset(id) {
+  ngRules = id === 'none' ? null : id === 'competitive' ? { ..._lastCompetitive } : { preset: id };
+  _saveRulesPref();
+}
+
+function setRulesOption(key, value) {
+  if (ngRules?.preset !== 'competitive') return;
+  ngRules = { ...ngRules, [key]: value };
+  _lastCompetitive = ngRules;
+  _saveRulesPref();
+}
+
+function _saveRulesPref() {
+  try { localStorage.setItem(RULES_KEY, JSON.stringify(ngRules)); } catch (_) {}
+  _renderRules();
+}
+
+function _renderRules() {
+  const box = document.getElementById('ngRules');
+  if (!box) return;
+  setVisible('ngRules', IS_BETA && !soloMode);
+  const eff = _ngEffectiveRules(), two = orderSlots.length === 2;
+  document.getElementById('rulesSummary').textContent = gameRulesText(eff);
+  const on = ngRules?.preset ?? 'none';
+  const opt = (id, label, dis) => `<option value="${id}"${on === id ? ' selected' : ''}${dis ? ' disabled' : ''}>${_esc(label)}</option>`;
+  const seg = (key, opts) => `<div class="seg seg-sm">${opts.map(([v, label]) =>
+    `<button class="seg-btn${ngRules[key] === v ? ' on' : ''}" type="button" onclick='setRulesOption("${key}", ${JSON.stringify(v)})'>${_esc(label)}</button>`).join('')}</div>`;
+  const check = (key, label) => `<label class="rules-check"><input type="checkbox"${ngRules[key] ? ' checked' : ''} onchange="setRulesOption('${key}', this.checked)"> ${_esc(label)}</label>`;
+  const hint = ngRules?.preset === 'competitive' && !two ? t('Competitive is for 2 players: this game takes The Worst Takes It All.')
+    : ngRules ? t(GAME_RULES[ngRules.preset].hint) : t('The rules aren\'t saved with the game.');
+  document.getElementById('rulesBody').innerHTML = `
+    <select class="rules-select" onchange="setRulesPreset(this.value)" aria-label="${_esc(t('Rules'))}">
+      ${opt('wtia', GAME_RULES.wtia.name)}${opt('i2e', GAME_RULES.i2e.name)}
+      ${opt('competitive', t(GAME_RULES.competitive.name) + (two ? '' : ` (${t('2 players')})`), !two && on !== 'competitive')}
+      ${opt('none', t('Not recorded'))}
+    </select>
+    <p class="modal-hint rules-hint">${hint}</p>
+    ${ngRules?.preset === 'competitive' && two ? `
+      <div class="rules-row"><span class="rules-lbl">${t('Starting location')}</span>${seg('location', [['portrait', t('Portrait')], ['leftmost', t('Leftmost')]])}</div>
+      <div class="rules-row"><span class="rules-lbl">${t('Starting power')}</span>${seg('power', [[0, '0'], [2, '2']])}</div>
+      <div class="rules-row"><span class="rules-lbl">${t('2nd player')}</span>${check('plus1', t('+1 power'))}${check('mulligan', t('Mulligan'))}</div>` : ''}`;
+}
+
 // + Add player and the player count menu.
 function _syncPlayerCount() {
   // Gone at 6 players, a game's most (and in Solo: one row).
   setVisible('orderAddBtn', !soloMode && orderSlots.length < 6);
   const pcSel = document.getElementById('playerCountSel');
   if (pcSel) pcSel.value = soloMode ? 'solo' : String(orderSlots.length);
+  _renderRules();   // Competitive only at 2; none in Solo
 }
 
 function showErr(msg) {
@@ -1374,6 +1445,7 @@ async function submitForm() {
     location:         place,
     created_by:       user.id,
     source:           'divilytics',   // recorded in this app (other sources: the imports)
+    rules:            _ngEffectiveRules(),   // beta: how it was set up (null: not recorded)
     ...(soloMode ? { variant: 'solo', solo_level: soloLevel } : {}),
   };
 

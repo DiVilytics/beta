@@ -124,6 +124,16 @@
       </div>
     </div>
 
+    <!-- The game's rules (beta, GAME_RULES_SPEC.md): folded, their summary on
+         the toggle; hidden in Solo; Competitive only with 2 players (new-game.js). -->
+    <div class="ng-rules beta-only" id="ngRules">
+      <button class="exclude-toggle" id="rulesToggle" type="button" onclick="toggleRules()">
+        <span class="exclude-toggle-label" data-i18n>Rules</span>
+        <div class="toggle-right"><span class="rules-summary" id="rulesSummary"></span><span class="chevron" id="rulesChevron">▼</span></div>
+      </button>
+      <div class="exclude-body" id="rulesBody"></div>
+    </div>
+
     <div class="section-label"><span data-i18n>Villains and Players</span></div>
     <div class="draw-mode-row">
       <!-- Past game: Unknown order | In order, where Play now has the draw pool. -->
