@@ -816,7 +816,7 @@ window.I18N.it = {
     "Waiting for your code": "In attesa del tuo codice",
     "New code": "Nuovo codice",
     "Copy": "Copia",
-    "Enter it in Digital Villainous (Settings, Link DiVilytics) by {time}. Your matches arrive at the next check of the feed, within an hour.": "Inseriscilo in Digital Villainous (Impostazioni, Link DiVilytics) entro le {time}. Le tue partite arrivano al prossimo controllo, entro un'ora.",
+    "Enter it in Digital Villainous (Settings, Link DiVilytics) by {time}. Your matches arrive at the next check of the feed, within about 15 minutes.": "Inseriscilo in Digital Villainous (Impostazioni, Link DiVilytics) entro le {time}. Le tue partite arrivano al prossimo controllo, entro circa 15 minuti.",
     "Your last code was entered too late: get a new one.": "Il tuo ultimo codice è stato inserito troppo tardi: chiedine uno nuovo.",
     "That Digital Villainous account is linked to another DiVilytics account.": "Quell'account di Digital Villainous è collegato a un altro account DiVilytics.",
     "Your last code expired before it was entered: get a new one.": "Il tuo ultimo codice è scaduto prima di essere inserito: chiedine uno nuovo.",

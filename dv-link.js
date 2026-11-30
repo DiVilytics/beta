@@ -62,7 +62,7 @@ function _dvSectionHTML() {
         <div class="dv-code" id="dvCode">${_esc(code.code)}</div>
         <button class="btn btn-ghost btn-sm" id="dvCopyBtn" type="button" onclick="copyDvCode()">${t('Copy')}</button>
       </div>
-      <p class="acct-note dv-note">${t('Enter it in Digital Villainous (Settings, Link DiVilytics) by {time}. Your matches arrive at the next check of the feed, within an hour.', { time: `<strong>${_esc(new Date(code.expires_at).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' }))}</strong>` })}</p>`;
+      <p class="acct-note dv-note">${t('Enter it in Digital Villainous (Settings, Link DiVilytics) by {time}. Your matches arrive at the next check of the feed, within about 15 minutes.', { time: `<strong>${_esc(new Date(code.expires_at).toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' }))}</strong>` })}</p>`;
   }
   const last = code?.result === 'late' ? t('Your last code was entered too late: get a new one.')
              : code?.result === 'taken' ? t('That Digital Villainous account is linked to another DiVilytics account.')
