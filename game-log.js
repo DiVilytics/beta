@@ -125,16 +125,30 @@ const _sourceFilter = () => glSources.size === GL_SOURCES.length ? null : [...gl
 function renderSources() {
   const box = document.getElementById('glSources');
   if (!box || !IS_BETA) return;
-  setVisible('glSources', !size.isSolo());
+  setVisible('srcFilterToggle', !size.isSolo());
+  if (size.isSolo() && document.getElementById('srcFilterPanel').classList.contains('open')) toggleSourceFilter();
   box.innerHTML = GL_SOURCES.map(([id, name]) =>
-    `<button class="src-chip${glSources.has(id) ? ' on' : ''}" type="button" aria-pressed="${glSources.has(id)}" onclick="glToggleSource('${id}')">${_esc(id === 'historical' ? t(name) : name)}</button>`).join('');
+    `<button class="char-pill${glSources.has(id) ? '' : ' excluded'}" type="button" aria-pressed="${glSources.has(id)}" onclick="glToggleSource('${id}')">${_esc(id === 'historical' ? t(name) : name)}</button>`).join('');
+  // The toggle sums it up when some are off: "Sources | DiVilytics, Historical".
+  const on = GL_SOURCES.filter(([id]) => glSources.has(id)).map(([id, name]) => id === 'historical' ? t(name) : name);
+  document.getElementById('srcFilterSummary').innerHTML = on.length < GL_SOURCES.length
+    ? `<span class="sep"> | </span>${_esc(on.join(', '))}` : '';
 }
 
+// Picking doesn't reload: closing the panel (Done or the toggle) does, as Villains.
 function glToggleSource(id) {
   if (glSources.has(id)) { if (glSources.size === 1) return; glSources.delete(id); }
   else glSources.add(id);
   renderSources();
-  load();
+}
+
+let _sourcesAtOpen = '';
+function toggleSourceFilter() {
+  const panel = document.getElementById('srcFilterPanel');
+  const open  = panel.classList.toggle('open');
+  document.getElementById('srcChevron').classList.toggle('open', open);
+  if (open) _sourcesAtOpen = [...glSources].sort().join();
+  else if ([...glSources].sort().join() !== _sourcesAtOpen) load(true);
 }
 
 // ── DATA ──────────────────────────────────────────────────────────────────────

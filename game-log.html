@@ -62,8 +62,6 @@
     <div id="glSize"></div>
     <!-- Period: All time / Year / Month (period-filter.js) -->
     <div id="glPeriod"></div>
-    <!-- Source (beta): DiVilytics | Villainous Italia | Digital Villainous | Historical (game-log.js) -->
-    <div class="gl-sources beta-only" id="glSources"></div>
     <button class="filter-char-toggle" onclick="toggleCharFilter()" id="charFilterToggle">
       <span class="gl-char-label"><span data-i18n>Villains</span><span class="gl-char-summary" id="charFilterSummary"></span></span>
       <div class="toggle-right">
@@ -100,6 +98,21 @@
         </div>
       </div>
       <div id="charGrid"></div>
+    </div>
+    <!-- Sources (beta, game-log.js): folded like Villains, all on at first;
+         the list reloads when it closes. -->
+    <button class="filter-char-toggle beta-only" onclick="toggleSourceFilter()" id="srcFilterToggle">
+      <span class="gl-char-label"><span data-i18n>Sources</span><span class="gl-char-summary" id="srcFilterSummary"></span></span>
+      <div class="toggle-right">
+        <span class="chevron" id="srcChevron">▼</span>
+      </div>
+    </button>
+    <div class="filter-char-panel" id="srcFilterPanel">
+      <div class="filter-top">
+        <p class="gl-filter-hint src-hint" data-i18n>Where the games come from. One at least stays on.</p>
+        <button class="btn btn-primary btn-sm filter-apply-btn" onclick="toggleSourceFilter()" data-i18n>Done</button>
+      </div>
+      <div class="src-pills" id="glSources"></div>
     </div>
   </div>
 
