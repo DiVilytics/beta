@@ -3466,6 +3466,18 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   border-radius: 999px;
 }
 
+/* ── ACCOUNT: DIGITAL VILLAINOUS (dv-link.js) ─────────────────────── */
+.dv-logo { display: inline-flex; align-items: center; justify-content: center; font-size: calc(16px * var(--ts)); }
+.dv-note { margin: 8px 0 0; }
+.dv-code-box {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  margin-top: 8px; padding: 12px; border: 1px dashed var(--accent); border-radius: var(--r); background: var(--accent-d);
+}
+.dv-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: calc(22px * var(--ts)); font-weight: 700;
+  letter-spacing: 0.08em; color: var(--text); user-select: all;
+}
+
 /* ── HOVER STATES (pointer devices only) ─────────────────────────── */
 @media (hover: hover) {
   .nav-links a:hover                        { color: var(--text); background: color-mix(in srgb, var(--text) 6%, transparent); }

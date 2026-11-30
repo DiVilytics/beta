@@ -111,6 +111,8 @@ function _renderPage() {
       <div class="box-picker" id="boxPicker"></div>
     </div>
 
+    ${IS_BETA ? '<div class="acct-section" id="dvSection"></div>' : ''}
+
     <div class="acct-section beta-section" id="betaSection">${_betaSectionHTML()}</div>
 
     <div class="acct-section">
@@ -137,6 +139,7 @@ function _renderPage() {
   avatarBuilder.configure({ getSavedAvatar: () => _acctAvatar, onPreview: _previewBuild });
   avatarBuilder.build('avatarPaneBuilder');
   _buildBoxPicker();
+  if (IS_BETA) renderDvLink();   // dv-link.js
 }
 
 function _showAvatarTab(name) {
