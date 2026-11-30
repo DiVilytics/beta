@@ -812,7 +812,7 @@ window.I18N.it = {
     "vs AI": "vs IA",
     "Historical": "Storiche",
     "Sources": "Fonti",
-    "Where the games come from. One at least stays on.": "Da dove vengono le partite. Almeno una resta attiva.",
+    "Only the games of the sources picked. None picked: every game.": "Solo le partite delle fonti scelte. Nessuna scelta: tutte le partite.",
     "All games": "Tutte le partite",
     "Your Digital Villainous matches only, against the AI too. Only you see this.": "Solo le tue partite di Digital Villainous, anche contro l'IA. Lo vedi solo tu.",
     "Matches against the AI don't count here: you find them in Digital Villainous.": "Le partite contro l'IA qui non contano: le trovi in Digital Villainous.",

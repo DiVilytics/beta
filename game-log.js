@@ -89,7 +89,7 @@ async function init() {
     _onlySnapshot = saved.onlySnapshot;
     pace.restoreState(saved.pace);
     _syncCharModeUI();
-    if (saved.sources?.length) glSources = new Set(saved.sources);
+    glSources = new Set(saved.sources || []);
   }
   keepViewState(() => ({
     count: size.value(), level: size.level(), location: glFilterLocation, period: period.get(),
@@ -113,14 +113,14 @@ async function init() {
 // ── SOURCE (beta) ─────────────────────────────────────────────────────────────
 // Where the games come from, the database's groups (get_game_page's
 // source_filter): DiVilytics (recorded here and uploaded), Villainous Italia
-// (its daily sync), Digital Villainous (online), Historical (the old logs). All
-// on at first; one at least stays on. All on sends no filter.
+// (its daily sync), Digital Villainous (online), Historical (the old logs).
+// None picked at first: no filter, every game; picking some shows only theirs.
 const GL_SOURCES = [
   ['divilytics', 'DiVilytics'], ['villainous-italia', 'Villainous Italia'],
   ['digital-villainous', 'Digital Villainous'], ['historical', 'Historical'],
 ];
-let glSources = new Set(GL_SOURCES.map(([id]) => id));
-const _sourceFilter = () => glSources.size === GL_SOURCES.length ? null : [...glSources];
+let glSources = new Set();
+const _sourceFilter = () => glSources.size ? [...glSources] : null;
 
 function renderSources() {
   const box = document.getElementById('glSources');
@@ -129,16 +129,14 @@ function renderSources() {
   if (size.isSolo() && document.getElementById('srcFilterPanel').classList.contains('open')) toggleSourceFilter();
   box.innerHTML = GL_SOURCES.map(([id, name]) =>
     `<button class="char-pill${glSources.has(id) ? '' : ' excluded'}" type="button" aria-pressed="${glSources.has(id)}" onclick="glToggleSource('${id}')">${_esc(id === 'historical' ? t(name) : name)}</button>`).join('');
-  // The toggle sums it up when some are off: "Sources | DiVilytics, Historical".
+  // The toggle sums up the ones picked: "Sources | DiVilytics, Historical".
   const on = GL_SOURCES.filter(([id]) => glSources.has(id)).map(([id, name]) => id === 'historical' ? t(name) : name);
-  document.getElementById('srcFilterSummary').innerHTML = on.length < GL_SOURCES.length
-    ? `<span class="sep"> | </span>${_esc(on.join(', '))}` : '';
+  document.getElementById('srcFilterSummary').innerHTML = on.length ? `<span class="sep"> | </span>${_esc(on.join(', '))}` : '';
 }
 
 // Picking doesn't reload: closing the panel (Done or the toggle) does, as Villains.
 function glToggleSource(id) {
-  if (glSources.has(id)) { if (glSources.size === 1) return; glSources.delete(id); }
-  else glSources.add(id);
+  if (glSources.has(id)) glSources.delete(id); else glSources.add(id);
   renderSources();
 }
 
