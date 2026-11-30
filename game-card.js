@@ -137,6 +137,22 @@ function gameRoundsLabel(g, seats) {
   return level ? t('{n}/{max} rounds', { n: g.num_turns, max: SOLO_LEVELS[level].turns }) : tn(g.num_turns, '{n} round', '{n} rounds');
 }
 
+// A Digital Villainous match (beta, PLAYERS_SPEC.md): its source, "vs AI"
+// (seen only by its player: the database shows it to nobody else), and how
+// it ended when not by the objective. Empty for every other game.
+const GAME_END_REASONS = { concession: 'Conceded', time: 'Lost on time', disconnect: 'Disconnected' };
+const AI_LEVELS = { easy: 'Easy', intermediate: 'Intermediate', experienced: 'Experienced', elite: 'Elite' };
+function gameSourceTags(g) {
+  if (g.source !== 'digital-villainous') return [];
+  return [
+    '<span class="dv-tag">Digital Villainous</span>',
+    g.variant === 'ai' ? `<span class="rules-tag">${_esc(t('vs AI'))}</span>` : null,
+    GAME_END_REASONS[g.end_reason] ? `<span class="rules-tag">${_esc(t(GAME_END_REASONS[g.end_reason]))}</span>` : null,
+  ].filter(Boolean);
+}
+// An AI seat's line under its villain: AI, and its level when known.
+const aiSeatLabel = p => [t('AI'), AI_LEVELS[p.ai_level] ? t(AI_LEVELS[p.ai_level]) : null].filter(Boolean).join(' · ');
+
 function buildGameCardHTML(g, gp, { isSelf = () => false, actions = '', locationClickable = false, layout = 'chips', soloLabel = true } = {}) {
   const rows = layout === 'rows';
   if (rows) gp = gp.slice().sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
@@ -149,6 +165,7 @@ function buildGameCardHTML(g, gp, { isSelf = () => false, actions = '', location
     : null;
   const level = g.variant === 'solo' ? soloLevelOf(g) : null;
   const meta = [
+    ...gameSourceTags(g),
     fmtDuration(g.duration_minutes),
     gameRoundsLabel(g, gp),
     locationPart,
@@ -170,7 +187,8 @@ function buildGameCardHTML(g, gp, { isSelf = () => false, actions = '', location
       <a class="char-link chip-img" href="villains.html?vil=${encodeURIComponent(p.character)}">${charImgHTML(p.character)}</a>
       <div class="chip-body">
         <div class="chip-char"><a class="char-link" href="villains.html?vil=${encodeURIComponent(p.character)}">${villainNameHTML(p.character)}</a></div>
-        ${p.nickname ? `<div class="chip-nick"><a class="nick-link" href="players.html?nick=${encodeURIComponent(p.nickname)}">${_esc(p.nickname)}</a></div>`
+        ${p.is_ai ? `<div class="chip-nick chip-ai">${_esc(aiSeatLabel(p))}</div>`
+          : p.nickname ? `<div class="chip-nick"><a class="nick-link" href="players.html?nick=${encodeURIComponent(p.nickname)}">${_esc(p.nickname)}</a></div>`
           : p.pending ? `<div class="chip-nick chip-pending" title="${_esc(t('Pending: not confirmed yet'))}">⏳ ${_esc(p.pending.name)}</div>` : ''}
       </div>
       ${rows ? star : ''}

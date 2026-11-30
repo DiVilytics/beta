@@ -10,7 +10,7 @@ let glFilterLocation = null;
 // The table size, All / 2p…6p / Solo (size-filter.js), and the period, All
 // time / Year / Month (period-filter.js): any change reloads. Solo lists the
 // solo games only (solo.js), never with the others.
-const size   = createSizeFilter('glSize', { onChange: () => { _capWithPicks(); _syncCharModeUI(); load(true); } });
+const size   = createSizeFilter('glSize', { onChange: () => { _capWithPicks(); _syncCharModeUI(); renderSources(); load(true); } });
 const period = createPeriodFilter('glPeriod', { onChange: () => load(true) });
 
 // Villain filter mode. 'only': games played entirely within the included set
@@ -89,13 +89,16 @@ async function init() {
     _onlySnapshot = saved.onlySnapshot;
     pace.restoreState(saved.pace);
     _syncCharModeUI();
+    if (saved.sources?.length) glSources = new Set(saved.sources);
   }
   keepViewState(() => ({
     count: size.value(), level: size.level(), location: glFilterLocation, period: period.get(),
     charMode: glCharMode, onlySnapshot: _onlySnapshot,
     pace: _paceState(),
+    sources: [...glSources],
     loaded: glGames.length,
   }));
+  renderSources();
   await Promise.all([loadLocationOptions(), _probeWithMode(), period.load()]);
   await load();
   // Load more until as many games are listed as before (stops if one fails).
@@ -105,6 +108,33 @@ async function init() {
   }
   updateFilterUI();      // show the included-character count from the start
   pace.updatePaceUI();   // initialize the pace swatches + My-boxes button
+}
+
+// ── SOURCE (beta) ─────────────────────────────────────────────────────────────
+// Where the games come from, the database's groups (get_game_page's
+// source_filter): DiVilytics (recorded here and uploaded), Villainous Italia
+// (its daily sync), Digital Villainous (online), Historical (the old logs). All
+// on at first; one at least stays on. All on sends no filter.
+const GL_SOURCES = [
+  ['divilytics', 'DiVilytics'], ['villainous-italia', 'Villainous Italia'],
+  ['digital-villainous', 'Digital Villainous'], ['historical', 'Historical'],
+];
+let glSources = new Set(GL_SOURCES.map(([id]) => id));
+const _sourceFilter = () => glSources.size === GL_SOURCES.length ? null : [...glSources];
+
+function renderSources() {
+  const box = document.getElementById('glSources');
+  if (!box || !IS_BETA) return;
+  setVisible('glSources', !size.isSolo());
+  box.innerHTML = GL_SOURCES.map(([id, name]) =>
+    `<button class="src-chip${glSources.has(id) ? ' on' : ''}" type="button" aria-pressed="${glSources.has(id)}" onclick="glToggleSource('${id}')">${_esc(id === 'historical' ? t(name) : name)}</button>`).join('');
+}
+
+function glToggleSource(id) {
+  if (glSources.has(id)) { if (glSources.size === 1) return; glSources.delete(id); }
+  else glSources.add(id);
+  renderSources();
+  load();
 }
 
 // ── DATA ──────────────────────────────────────────────────────────────────────
@@ -131,6 +161,8 @@ async function load(reset = true) {
   const filters = withArr
     ? { with_filter: withArr, count_filter: countVal, location_filter: locVal, ...range }
     : { char_filter: charArr, count_filter: countVal, location_filter: locVal, ...range };
+  const sources = IS_BETA ? _sourceFilter() : null;
+  if (sources) filters.source_filter = sources;   // only when narrowed: the same calls as before otherwise
   const suffix  = withArr ? '_with' : '';
   const [{ data: newGames, error }, { data: total }] = await Promise.all([
     db.rpc('get_game_page' + suffix, { ...filters, page_offset: _gameOffset, page_size: PAGE_SIZE }),

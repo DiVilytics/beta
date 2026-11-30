@@ -668,6 +668,13 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 
 /* ── FILTER BAR ───────────────────────────────────────────────────── */
 .filter-bar { margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
+/* The Game Log's sources (beta, game-log.js): toggles, one at least on. */
+.gl-sources { display: flex; flex-wrap: wrap; gap: 6px; }
+.src-chip {
+  font: inherit; font-size: calc(12px * var(--ts)); padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--s1); color: var(--muted);
+}
+.src-chip.on { border-color: var(--accent); background: var(--accent-d); color: var(--text); }
 
 .pill-group { display: flex; gap: 4px; flex-wrap: wrap; }
 
@@ -3687,6 +3694,14 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 
 /* A game's rules (beta): its preset's short name among a card's details, the whole on hover. */
 .rules-tag { color: var(--muted); }
+.dv-tag { color: var(--accent); font-weight: 600; }
+.pf-dv-switch { margin: 0 0 12px; }
+.pf-dv-hint { margin: 6px 0 0; }
+.pf-dv-split { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.pf-dv-box { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--r); background: var(--s1); }
+.pf-dv-label { font-size: calc(11px * var(--ts)); color: var(--muted); }
+.pf-dv-val { font-size: calc(16px * var(--ts)); font-weight: 600; color: var(--text); }
+.chip-ai { color: var(--muted); font-style: italic; }
 
 /* New Game's rules (beta): folded like the draw pool; their summary on the
    toggle; Competitive's choices in rows. */

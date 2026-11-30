@@ -54,7 +54,7 @@ function _dvSectionHTML() {
     return head + row(_esc(tn(matches, '{n} match', '{n} matches')),
       `<span class="identity-linked-badge">${t('Linked')}</span>
        <button class="btn btn-ghost btn-sm" type="button" onclick="unlinkDv()">${t('Unlink')}</button>`)
-      + `<p class="acct-note dv-note">${t('Your Digital Villainous matches are yours here: on your player page and in your Game Log, out of the statistics for now.')}</p>`;
+      + `<p class="acct-note dv-note">${t('Your Digital Villainous matches count here like table games. Those against the AI count for nothing: you find them on your player page, under Digital Villainous.')}</p>`;
   }
   if (_dvWaiting(code)) {
     return head + row(_esc(t('Waiting for your code')), `<button class="btn btn-ghost btn-sm" type="button" onclick="newDvCode()">${t('New code')}</button>`) + `

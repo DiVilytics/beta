@@ -15,6 +15,13 @@ let pfOnFire    = false;  // on their max win streak (render): the avatar's ring
 let pfFriends   = [];   // top co-players by shared games (filter-independent)
 let pfTournaments = { list: [] };   // the tournaments they organized or played in, their medals (filter-independent)
 let pfLoaded    = false;  // the filters show before the games: render() waits for them
+// Digital Villainous (beta): on your own page, with your account linked, a
+// switch between All games (AI matches neither counted nor listed) and
+// Digital Villainous (its matches only, AI included, with how you do against
+// people and against each AI level). No achievements, XP or co-players there.
+let pfDv        = { games: [], players: [] };
+let pfDvLinked  = false;
+let pfDvMode    = false;
 
 let pfMode           = 'pct';   // 'chance' (Δ Wins, first) | 'pct' (the default) | 'count' | 'games'
 let pfWinsOnly       = false;
@@ -26,7 +33,7 @@ let pfLocationFilter = null;
 // first dated game. They filter the stats, the villain table and the games;
 // achievements and Most played with stay all-time. Solo shows the solo games
 // only, without achievements or Most played with (solo games have neither).
-const size   = createSizeFilter('pfSize', { onChange: () => render() });
+const size   = createSizeFilter('pfSize', { onChange: () => { if (size.isSolo() && pfDvMode) { pfDvMode = false; _renderDvSwitch(); } render(); } });
 const period = createPeriodFilter('pfPeriod', { onChange: () => render() });
 
 let pfDisplayLimit   = PAGE_SIZE;   // the games they played
@@ -83,10 +90,11 @@ async function init() {
     size.set(saved.filter);
     size.setLevel(saved.level);
     period.set(saved.period);
+    pfDvMode = !!saved.dv;
   }
   keepViewState(() => ({
     filter: size.value(), level: size.level(), mode: pfMode, winsOnly: pfWinsOnly, location: pfLocationFilter, achAll: pfAchAll,
-    period: period.get(), limit: pfDisplayLimit,
+    period: period.get(), limit: pfDisplayLimit, dv: pfDvMode,
   }));
 
   const [chars, boxInfo] = await Promise.all([loadCharacters(), loadBoxInfo(), authReady]);
@@ -150,6 +158,7 @@ async function load() {
   pfGames   = games;
   pfPlayers = players;
   pfSolo    = gamesOfVariant(all, 'solo');
+  await _loadDv(all, own);
   pfAch     = computeCharacterAchievements(players.filter(p => p.nickname === pfNick));
   pfGlobal  = computeGlobalAchievements(games, players, p => p.nickname === pfNick, pfAllChars);
   // Total XP, all time whatever the filters, as on the Leaderboard: every
@@ -174,6 +183,63 @@ async function load() {
   } catch (_) { _pfScrollToId = null; }
 
   render();
+}
+
+// Digital Villainous (beta): your linked account's matches, AI included, and
+// the switch (only on your own page, once linked).
+async function _loadDv(all, own) {
+  pfDvLinked = false;
+  if (IS_BETA && own) {
+    const { data } = await db.from('pending_players').select('id').eq('origin', 'digital-villainous').eq('user_id', getCurrentUser().id).maybeSingle();
+    pfDvLinked = !!data;
+  }
+  if (!pfDvLinked) pfDvMode = false;
+  const ids = new Set(all.games.filter(g => g.source === 'digital-villainous' && g.variant !== 'solo').map(g => g.id));
+  pfDv = { games: all.games.filter(g => ids.has(g.id)), players: all.players.filter(p => ids.has(p.game_id)) };
+  _renderDvSwitch();
+}
+
+function _renderDvSwitch() {
+  const box = document.getElementById('pfDvSwitch');
+  if (!box) return;
+  setVisible('pfDvSwitch', pfDvLinked);
+  if (!pfDvLinked) return;
+  box.innerHTML = `
+    <div class="seg seg-sm">
+      <button class="seg-btn${pfDvMode ? '' : ' on'}" type="button" onclick="pfSetDv(false)">${t('All games')}</button>
+      <button class="seg-btn${pfDvMode ? ' on' : ''}" type="button" onclick="pfSetDv(true)">Digital Villainous</button>
+    </div>
+    <p class="results-hint pf-dv-hint">${pfDvMode
+      ? t('Your Digital Villainous matches only, against the AI too. Only you see this.')
+      : t("Matches against the AI don't count here: you find them in Digital Villainous.")}</p>`;
+}
+
+function pfSetDv(on) {
+  pfDvMode = on;
+  if (on && size.isSolo()) size.set('all');
+  _renderDvSwitch();
+  render();
+}
+
+// How you do in Digital Villainous: against people, against the AI, and
+// against each AI level (a match's level: its strongest AI).
+const _DV_LEVELS = ['easy', 'intermediate', 'experienced', 'elite'];
+function _dvSplitHTML(data, mine) {
+  const byGame = {};
+  for (const p of data.players) (byGame[p.game_id] ||= []).push(p);
+  const tally = {};
+  const add = (k, won) => { (tally[k] ||= { w: 0, l: 0 })[won ? 'w' : 'l']++; };
+  for (const p of mine) {
+    const ais = (byGame[p.game_id] || []).filter(x => x.is_ai);
+    if (!ais.length) { add('people', p.is_winner); continue; }
+    add('ai', p.is_winner);
+    const lvl = ais.map(x => _DV_LEVELS.indexOf(x.ai_level)).reduce((a, b) => Math.max(a, b), -1);
+    if (lvl >= 0) add(_DV_LEVELS[lvl], p.is_winner);
+  }
+  const box = (label, k) => tally[k] ? `<div class="pf-dv-box"><span class="pf-dv-label">${_esc(label)}</span><span class="pf-dv-val">${tally[k].w}–${tally[k].l}</span></div>` : '';
+  const boxes = [box(t('vs people'), 'people'), box(t('vs AI'), 'ai'),
+    ..._DV_LEVELS.map(l => box(`${t('AI')} · ${t(AI_LEVELS[l])}`, l))].join('');
+  return boxes ? `<div class="pf-dv-split" title="${_esc(t('Wins–losses'))}">${boxes}</div>` : '';
 }
 
 // Top co-players by shared games, the people this player plays with most. Only
@@ -356,7 +422,8 @@ function _attachPlayerSearch() {
 
 // The games the page is showing: the official ones, or on Solo the solo ones
 // of the level picked.
-const _pfData = () => size.isSolo() ? soloOfLevel(pfSolo, size.level()) : { games: pfGames, players: pfPlayers };
+const _pfSolo = () => size.isSolo() && !pfDvMode;
+const _pfData = () => pfDvMode ? pfDv : _pfSolo() ? soloOfLevel(pfSolo, size.level()) : { games: pfGames, players: pfPlayers };
 
 function pfFilteredGameIds(data = _pfData()) {
   let { games, players } = data;
@@ -393,7 +460,7 @@ function render() {
   pfRecordedLimit = PAGE_SIZE;
   const root = document.getElementById('pfRoot');
 
-  const solo    = size.isSolo();
+  const solo    = _pfSolo();
   const data    = _pfData();
   const keepIds = pfFilteredGameIds();
   const games   = data.games.filter(g => keepIds.has(g.id));
@@ -441,11 +508,12 @@ function render() {
     title: pfNick ? `${t('Achievements')} | ${pfNick}` : t('Achievements'),
   });
   // All-time sections, shown whatever the filters (not on Solo).
-  const achHTML = solo ? '' : `<div id="pfAch">${_achievementsHTML()}</div>`;
+  const own     = solo || pfDvMode;   // a world of its own: no all-time sections
+  const achHTML = own ? '' : `<div id="pfAch">${_achievementsHTML()}</div>`;
 
-  const soloHint = solo ? soloHintHTML() : '';
-  const friends  = solo ? '' : _friendsSectionHTML();
-  const tours    = solo ? '' : _tournamentsSectionHTML();
+  const soloHint = solo ? soloHintHTML() : pfDvMode ? _dvSplitHTML(data, mine) : '';
+  const friends  = own ? '' : _friendsSectionHTML();
+  const tours    = own ? '' : _tournamentsSectionHTML();
 
   // The games, under everything else, in two lists (_renderGamesList): those
   // they played, a villain claimed whoever recorded them, then those they
@@ -600,7 +668,7 @@ function buildProfileCard(g, gp) {
       ${role.isCreator ? `<button class="btn btn-danger btn-sm" onclick="pfDeleteGame('${g.id}')">${t('Delete')}</button>` : ''}
     </div>` : '';
   const me = getCurrentUser();
-  const card = buildGameCard(g, gp, { isSelf: p => me && p.user_id === me.id, actions, onLocationClick: pfSetLocationFilter, layout: 'rows', soloLabel: !size.isSolo() });
+  const card = buildGameCard(g, gp, { isSelf: p => me && p.user_id === me.id, actions, onLocationClick: pfSetLocationFilter, layout: 'rows', soloLabel: !_pfSolo() });
   card.id = `pf-game-${g.id}`;   // so we can scroll back to it after opening a game
   return card;
 }
