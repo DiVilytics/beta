@@ -346,6 +346,7 @@ a.chip {
   text-decoration: none;
 }
 .chip-nick a.nick-link { color: inherit; text-decoration: none; }
+.tn-name-link { color: inherit; text-decoration: none; }
 
 /* The name + box inside a stat row are each their own link. */
 .row-name-link, .row-sub-link { cursor: pointer; text-decoration: none; }
@@ -3476,6 +3477,7 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
   a.chip.winner:hover                       { border-color: rgba(240, 165, 0, 0.5); }
   .chip-char a.char-link:hover              { text-decoration: underline; text-underline-offset: 2px; }
   .chip-nick a.nick-link:hover              { text-decoration: underline; text-underline-offset: 2px; }
+  .tn-name-link:hover                       { text-decoration: underline; text-underline-offset: 2px; }
   /* No underline-offset here: the rows clip overflow (for ellipsis) and run a
      tight line-height, so an offset underline gets cut off. Default position
      keeps it inside the line box and visible. */

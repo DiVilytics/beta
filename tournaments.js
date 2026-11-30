@@ -131,6 +131,11 @@ function tnPlayerName(p) {
 }
 
 // By the name shown ("Player 2" before "Player 10").
+// A player's name, linked to their profile once claimed (as the standings).
+function tnPlayerNameHTML(p) {
+  const prof = p?.user_id ? tnProfiles.get(p.user_id) : null;
+  return prof ? `<a class="tn-name-link" href="players.html?nick=${encodeURIComponent(prof.nickname)}">${_esc(tnPlayerName(p))}</a>` : _esc(tnPlayerName(p));
+}
 const _tnByName = (a, b) => tnPlayerName(a).localeCompare(tnPlayerName(b), LOCALE, { numeric: true, sensitivity: 'base' });
 
 // Every list of the players: the claimed names first, then the others, each
@@ -341,6 +346,21 @@ function _tnOptionsHTML() {
   const playOrder = opt('Play order', name(TOURNAMENT_PLAY_ORDERS, tnTour.play_order, 'random'));
   const villainMatch = opt('Villains at a table', name(TOURNAMENT_VILLAIN_MATCHES, tnTour.villain_match, 'any'))
     + opt('Villain repeats', name(TOURNAMENT_VILLAIN_REPEATS, tnTour.villain_repeats, 'avoid'));
+  // What the organizer set: the draw pool (its villains and copies) and, on the
+  // beta, the game rules; with the points format, the points each place scores
+  // (Custom: at every table size) and what a bye is worth.
+  const copies = Object.values(tournamentPoolCopies(tnTour.villain_pool));
+  const extra = copies.reduce((sum, c) => sum + c - 1, 0);
+  const pool = opt('Draw pool', [tn(copies.length, '{n} villain', '{n} villains'), extra ? tn(extra, '{n} extra copy', '{n} extra copies') : null].filter(Boolean).join(' | '));
+  const rules = IS_BETA ? opt('Game rules', _esc(gameRulesText(tnTour.rules))) : '';
+  const row = n => tournamentPointsRow(tnTour, n).map(fmtTournamentPoints).join(' ');
+  const scoring = () => {
+    if (tnTour.scoring !== 'custom') return opt('Scoring', `${TOURNAMENT_SCORINGS[tnTour.scoring] ? name(TOURNAMENT_SCORINGS, tnTour.scoring) : _esc(tnTour.scoring)} (${row(tnTour.table_size)})`);
+    const sizes = Array.from({ length: tnTour.table_size - 1 }, (_, i) => tnTour.table_size - i);
+    return opt('Scoring', `${t('Custom')}: ${sizes.map(n => `${tn(n, '{n} player', '{n} players')} ${row(n)}`).join(' | ')}`);
+  };
+  const full = tournamentPointsRow(tnTour, tnTour.table_size);
+  const bye = TOURNAMENT_BYES[tnTour.bye] || TOURNAMENT_BYES.last;
   const tiebreaks = opt('Tiebreaks', tournamentTiebreaks(tnTour).map(id => t(TOURNAMENT_TIEBREAKS[id].name)).join(t(', then ')) || t('None'));
   if (tournamentIsKnockout(tnTour)) return [
     opt('Format', t(TOURNAMENT_FORMATS.knockout.name)),
@@ -349,6 +369,8 @@ function _tnOptionsHTML() {
     opt('Stages', tnTour.stages),
     playOrder,
     villainMatch,
+    pool,
+    rules,
   ].join('');
   return [
     opt('Format', t(TOURNAMENT_FORMATS.points.name)),
@@ -357,11 +379,13 @@ function _tnOptionsHTML() {
     opt('Stages', [tnTour.stages ?? t('Open-ended'), tnTour.ended_stage ? t('ended after stage {n}', { n: tnTour.ended_stage }) : null].filter(Boolean).join(' | ')),
     opt('Pairing', TOURNAMENT_PAIRINGS[tnTour.pairing] ? name(TOURNAMENT_PAIRINGS, tnTour.pairing) : _esc(tnTour.pairing)),
     playOrder,
-    opt('Scoring', TOURNAMENT_SCORINGS[tnTour.scoring] ? name(TOURNAMENT_SCORINGS, tnTour.scoring) : _esc(tnTour.scoring)),
-    opt('Bye', name(TOURNAMENT_BYES, tnTour.bye, 'last')),
+    scoring(),
+    opt('Bye', `${name(TOURNAMENT_BYES, tnTour.bye, 'last')} (${_tnPointsLabel(bye.points(full[0], full[full.length - 1]))})`),
     opt('Final table', t(TN_FINAL[tnTour.final_table ? 'on' : 'off'].name)),
     tiebreaks,
     villainMatch,
+    pool,
+    rules,
   ].join('');
 }
 
@@ -396,7 +420,7 @@ function _tnPlayerRowHTML(p, i, { user, isOrg, lobby, mine }) {
     <div class="order-slot tn-player-row${isMine ? ' mine' : ''}">
       <span class="row-num">${i + 1}.</span>
       ${avatar}
-      <div class="order-slot-info"><span class="order-slot-name">${_esc(tnPlayerName(p))}</span>${status ? `<span class="tn-row-status">${status}</span>` : ''}</div>
+      <div class="order-slot-info"><span class="order-slot-name">${tnPlayerNameHTML(p)}</span>${status ? `<span class="tn-row-status">${status}</span>` : ''}</div>
       ${actions ? `<div class="order-slot-actions">${actions}</div>` : ''}
     </div>`;
 }
@@ -840,14 +864,14 @@ function _tnTableHTML(tb, myId) {
   const chips = seats.map(s => {
     const won  = tb.saved_at && !bye && s.place === 1;
     const self = s.player_id === myId;
-    const name = tnPlayerName(byName.get(s.player_id));
+    const name = tnPlayerNameHTML(byName.get(s.player_id));
     return `
       <div class="chip${won ? ' winner' : ''}${self ? ' self' : ''}">
         <span class="chip-seat">${bye ? '' : tb.saved_at ? fmtPlace(s.place) : s.position + 1}</span>
         <a class="char-link chip-img" href="villains.html?vil=${encodeURIComponent(s.character)}">${charImgHTML(s.character)}</a>
         <div class="chip-body">
           <div class="chip-char"><a class="char-link" href="villains.html?vil=${encodeURIComponent(s.character)}">${villainNameHTML(s.character)}</a></div>
-          <div class="chip-nick">${[_esc(name), s.dropped ? `🏳️ ${tb.game_id ? t('Dropped') : t('Withdrawn')}` : null, tb.saved_at && !tournamentIsKnockout(tnTour) ? _tnPointsLabel(_tnSeatPoints(tb, s)) : null].filter(Boolean).join(' | ')}</div>
+          <div class="chip-nick">${[name, s.dropped ? `🏳️ ${tb.game_id ? t('Dropped') : t('Withdrawn')}` : null, tb.saved_at && !tournamentIsKnockout(tnTour) ? _tnPointsLabel(_tnSeatPoints(tb, s)) : null].filter(Boolean).join(' | ')}</div>
         </div>
         ${won ? '<span class="win-star">👑</span>' : ''}
       </div>`;

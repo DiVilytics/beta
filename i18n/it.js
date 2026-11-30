@@ -809,6 +809,8 @@ window.I18N.it = {
     "Game {id}: competitive is for 2 players.": "Partita {id}: competitive è per 2 giocatori.",
     "Optional: wtia (The Worst Takes It All), i2e (Introduction to Evil), or competitive (2 players) with leftmost, 2, +1 and mulligan as played, separated by ;. Empty: not recorded.": "Facoltativo: wtia (The Worst Takes It All), i2e (Introduction to Evil), o competitive (2 giocatori) con leftmost, 2, +1 e mulligan come giocato, separati da ;. Vuoto: non registrate.",
     "Game rules": "Regole di gioco",
+    "{n} extra copy": "{n} copia in più",
+    "{n} extra copies": "{n} copie in più",
     "Competitive is for games of 2 players.": "Il Competitivo è per partite di 2 giocatori.",
     "Rules: {rules}": "Regole: {rules}",
     "Rules": "Regole",
