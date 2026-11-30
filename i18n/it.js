@@ -812,6 +812,9 @@ window.I18N.it = {
     "vs AI": "vs IA",
     "Historical": "Storiche",
     "Sources": "Fonti",
+    "Tournament games only": "Solo partite di torneo",
+    "Tournaments": "Tornei",
+    "Only the games played with the rules picked. None picked: every game.": "Solo le partite giocate con le regole scelte. Nessuna scelta: tutte le partite.",
     "Only the games of the sources picked. None picked: every game.": "Solo le partite delle fonti scelte. Nessuna scelta: tutte le partite.",
     "All games": "Tutte le partite",
     "Your Digital Villainous matches only, against the AI too. Only you see this.": "Solo le tue partite di Digital Villainous, anche contro l'IA. Lo vedi solo tu.",
@@ -1119,7 +1122,6 @@ window.I18N.it = {
     "Shows the solo games of the <strong>included</strong> villains.": "Mostra le partite in solitario dei cattivi <strong>inclusi</strong>.",
 
     // Tournaments (tournaments.js) and their rules (tournament-rules.js)
-    "Tournaments": "Tornei",
     "DiVilytics | Tournaments": "DiVilytics | Tornei",
     "Organize a tournament: the players, the tables and the villains of every stage, and the points.": "Organizza un torneo: i giocatori, i tavoli e i cattivi di ogni fase, e i punti.",
     "+ New tournament": "+ Nuovo torneo",

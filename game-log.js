@@ -90,12 +90,14 @@ async function init() {
     pace.restoreState(saved.pace);
     _syncCharModeUI();
     glSources = new Set(saved.sources || []);
+    glRules   = new Set(saved.rules || []);
+    glTourOnly = !!saved.tourOnly;
   }
   keepViewState(() => ({
     count: size.value(), level: size.level(), location: glFilterLocation, period: period.get(),
     charMode: glCharMode, onlySnapshot: _onlySnapshot,
     pace: _paceState(),
-    sources: [...glSources],
+    sources: [...glSources], rules: [...glRules], tourOnly: glTourOnly,
     loaded: glGames.length,
   }));
   renderSources();
@@ -110,44 +112,61 @@ async function init() {
   pace.updatePaceUI();   // initialize the pace swatches + My-boxes button
 }
 
-// ── SOURCE (beta) ─────────────────────────────────────────────────────────────
-// Where the games come from, the database's groups (get_game_page's
-// source_filter): DiVilytics (recorded here and uploaded), Villainous Italia
-// (its daily sync), Digital Villainous (online), Historical (the old logs).
-// None picked at first: no filter, every game; picking some shows only theirs.
+// ── SOURCES AND RULES (beta) ──────────────────────────────────────────────────
+// Two folded panels like Villains, each a set of pills, none picked at first
+// (no filter, every game); picking some shows only their games; the list
+// reloads when a panel closes (Done or its toggle), as Villains.
+// - Sources, the database's groups (get_game_page's source_filter):
+//   DiVilytics (recorded here and uploaded), Villainous Italia (its daily
+//   sync), Digital Villainous (online), Historical (the old logs); and apart,
+//   Tournament games only (tournament_only: the games of a tournament's tables).
+// - Rules (rules_filter): the presets (game-card.js), and Not recorded.
 const GL_SOURCES = [
   ['divilytics', 'DiVilytics'], ['villainous-italia', 'Villainous Italia'],
-  ['digital-villainous', 'Digital Villainous'], ['historical', 'Historical'],
+  ['digital-villainous', 'Digital Villainous'], ['historical', null],
 ];
+const _glSourceName = id => id === 'historical' ? t('Historical') : GL_SOURCES.find(x => x[0] === id)[1];
+const _glRulesName  = id => id === 'none' ? t('Not recorded') : id === 'competitive' ? t(GAME_RULES.competitive.name) : GAME_RULES[id].name;
+const GL_RULES = ['wtia', 'i2e', 'competitive', 'none'];
 let glSources = new Set();
-const _sourceFilter = () => glSources.size ? [...glSources] : null;
+let glRules   = new Set();
+let glTourOnly = false;
+
+function _glPills(ids, picked, nameOf, fn) {
+  return ids.map(id => `<button class="char-pill${picked.has(id) ? '' : ' excluded'}" type="button" aria-pressed="${picked.has(id)}" onclick="${fn}('${id}')">${_esc(nameOf(id))}</button>`).join('');
+}
+const _glSummary = names => names.length ? `<span class="sep"> | </span>${_esc(names.join(', '))}` : '';
 
 function renderSources() {
-  const box = document.getElementById('glSources');
-  if (!box || !IS_BETA) return;
-  setVisible('srcFilterToggle', !size.isSolo());
-  if (size.isSolo() && document.getElementById('srcFilterPanel').classList.contains('open')) toggleSourceFilter();
-  box.innerHTML = GL_SOURCES.map(([id, name]) =>
-    `<button class="char-pill${glSources.has(id) ? '' : ' excluded'}" type="button" aria-pressed="${glSources.has(id)}" onclick="glToggleSource('${id}')">${_esc(id === 'historical' ? t(name) : name)}</button>`).join('');
-  // The toggle sums up the ones picked: "Sources | DiVilytics, Historical".
-  const on = GL_SOURCES.filter(([id]) => glSources.has(id)).map(([id, name]) => id === 'historical' ? t(name) : name);
-  document.getElementById('srcFilterSummary').innerHTML = on.length ? `<span class="sep"> | </span>${_esc(on.join(', '))}` : '';
+  if (!IS_BETA || !document.getElementById('glSources')) return;
+  const solo = size.isSolo();
+  setVisible('srcFilterToggle', !solo);
+  setVisible('rulesFilterToggle', !solo);
+  if (solo) for (const k of ['src', 'rules']) if (document.getElementById(`${k}FilterPanel`).classList.contains('open')) _glPanel(k);
+  document.getElementById('glSources').innerHTML = _glPills(GL_SOURCES.map(x => x[0]), glSources, _glSourceName, 'glToggleSource');
+  document.getElementById('glTourOnly').innerHTML = `<button class="char-pill${glTourOnly ? '' : ' excluded'}" type="button" aria-pressed="${glTourOnly}" onclick="glToggleTourOnly()">🏟️ ${_esc(t('Tournament games only'))}</button>`;
+  document.getElementById('glRules').innerHTML = _glPills(GL_RULES, glRules, _glRulesName, 'glToggleRules');
+  // Each toggle sums up its picks: "Sources | DiVilytics, Tournaments".
+  document.getElementById('srcFilterSummary').innerHTML = _glSummary([
+    ...GL_SOURCES.map(x => x[0]).filter(id => glSources.has(id)).map(_glSourceName), ...(glTourOnly ? [t('Tournaments')] : [])]);
+  document.getElementById('rulesFilterSummary').innerHTML = _glSummary(GL_RULES.filter(id => glRules.has(id)).map(_glRulesName));
 }
 
-// Picking doesn't reload: closing the panel (Done or the toggle) does, as Villains.
-function glToggleSource(id) {
-  if (glSources.has(id)) glSources.delete(id); else glSources.add(id);
-  renderSources();
-}
+function glToggleSource(id) { glSources.has(id) ? glSources.delete(id) : glSources.add(id); renderSources(); }
+function glToggleRules(id)  { glRules.has(id) ? glRules.delete(id) : glRules.add(id); renderSources(); }
+function glToggleTourOnly() { glTourOnly = !glTourOnly; renderSources(); }
 
-let _sourcesAtOpen = '';
-function toggleSourceFilter() {
-  const panel = document.getElementById('srcFilterPanel');
-  const open  = panel.classList.toggle('open');
-  document.getElementById('srcChevron').classList.toggle('open', open);
-  if (open) _sourcesAtOpen = [...glSources].sort().join();
-  else if ([...glSources].sort().join() !== _sourcesAtOpen) load(true);
+// Opening a panel remembers its picks; closing it reloads when they changed.
+const _glPicks = () => JSON.stringify([[...glSources].sort(), [...glRules].sort(), glTourOnly]);
+const _glAtOpen = {};
+function _glPanel(k) {
+  const open = document.getElementById(`${k}FilterPanel`).classList.toggle('open');
+  document.getElementById(`${k}Chevron`).classList.toggle('open', open);
+  if (open) _glAtOpen[k] = _glPicks();
+  else if (_glPicks() !== _glAtOpen[k]) load(true);
 }
+const toggleSourceFilter = () => _glPanel('src');
+const toggleRulesFilter  = () => _glPanel('rules');
 
 // ── DATA ──────────────────────────────────────────────────────────────────────
 
@@ -173,8 +192,10 @@ async function load(reset = true) {
   const filters = withArr
     ? { with_filter: withArr, count_filter: countVal, location_filter: locVal, ...range }
     : { char_filter: charArr, count_filter: countVal, location_filter: locVal, ...range };
-  const sources = IS_BETA ? _sourceFilter() : null;
-  if (sources) filters.source_filter = sources;   // only when narrowed: the same calls as before otherwise
+  // Sources and rules (beta): sent only when picked, the same calls as before otherwise.
+  if (IS_BETA && glSources.size) filters.source_filter = [...glSources];
+  if (IS_BETA && glRules.size)   filters.rules_filter  = [...glRules];
+  if (IS_BETA && glTourOnly)     filters.tournament_only = true;
   const suffix  = withArr ? '_with' : '';
   const [{ data: newGames, error }, { data: total }] = await Promise.all([
     db.rpc('get_game_page' + suffix, { ...filters, page_offset: _gameOffset, page_size: PAGE_SIZE }),
