@@ -13,14 +13,17 @@
 
 const size   = createSizeFilter('chartSize', { onChange: () => _rerender() });
 const period = createPeriodFilter('chartPeriod', { onChange: () => _rerender() });
+// Sources and Rules (beta, source-rules-filter.js): the games kept, as the
+// Game Log's; not on Solo (its games have neither).
+const srf = createSourceRulesFilter('chartSrf', { onChange: () => _rerender() });
 
 // ── THE GAMES (one fetch, filtered per view) ───────────────────────────────────
 
 // Every official game with its seats (loadOfficialGames, db.js), those of the
-// period picked, and of the table size picked unless the chart is by table
-// size itself.
+// period picked, of the table size picked unless the chart is by table size
+// itself, and of the sources and rules picked (beta).
 function _filterGames(all, { sized = true } = {}) {
-  return gamesIn(all, period.range(), sized ? size.value() : 'all');
+  return gamesIn(all, period.range(), sized ? size.value() : 'all').filter(srf.matches);
 }
 
 // On Solo: the solo games of the period and level picked, in the official
@@ -622,6 +625,7 @@ async function _rerender() {
   const token = ++_renderToken;
   const mode = _modeOf(c);
   size.setDisabled(c.sizes === false);
+  srf.setHidden(_onSolo(c));
   // Every mode's description in the same spot, only the picked one visible:
   // the card is as tall as the longest, so a switch never moves the chart.
   // A mode's description may also depend on the second switch ({ box, pace }).
@@ -960,8 +964,9 @@ async function init() {
     size.set(saved.size);
     if (saved.level) size.setLevel(saved.level);
     period.set(saved.period);
+    srf.set(saved.srf);
   }
-  keepViewState(() => ({ chart: _selected, modes: _modes, groups: _groups, size: size.value(), level: size.level(), period: period.get() }));
+  keepViewState(() => ({ chart: _selected, modes: _modes, groups: _groups, size: size.value(), level: size.level(), period: period.get(), srf: srf.get() }));
   period.load();
   selectChart(CHARTS.some(c => c.id === saved?.chart) ? saved.chart : CHARTS[0].id);
 }

@@ -126,14 +126,15 @@ async function fetchGamesWithPlayers(ids, opts = {}) {
 
 // ── EVERY OFFICIAL GAME ───────────────────────────────────────────────────────
 // Every official game with its seats, { id, played_at, at (ms, null when
-// undated), time_unknown, time_zone, duration_minutes, num_turns, source, seats: [{ character, user_id,
+// undated), time_unknown, time_zone, duration_minutes, num_turns, source, rules,
+// tournament (a tournament table's game), seats: [{ character, user_id,
 // position, is_winner }] }: the Charts page, and the Leaderboard's Matchups.
 // Fetched in parallel pages (past PostgREST's 1000-row cap), once per visit; a
 // failed load is retried next time.
 let _officialGames = null;
 function loadOfficialGames() {
   return _officialGames ||= (async () => {
-    const sel = 'id, played_at, time_unknown, time_zone, duration_minutes, num_turns, source, game_players(character, user_id, position, is_winner)';
+    const sel = 'id, played_at, time_unknown, time_zone, duration_minutes, num_turns, source, rules, tournament_tables(id), game_players(character, user_id, position, is_winner)';
     const { count, error } = await db.from('games').select('id', { count: 'exact', head: true }).is('variant', null);
     if (error) throw error;
     const PAGE = 1000;
@@ -141,8 +142,9 @@ function loadOfficialGames() {
       db.from('games').select(sel).is('variant', null).order('id').range(i * PAGE, i * PAGE + PAGE - 1)));
     const failed = pages.find(r => r.error);
     if (failed) throw failed.error;
-    return pages.flatMap(r => r.data || []).map(({ game_players, ...g }) => ({
+    return pages.flatMap(r => r.data || []).map(({ game_players, tournament_tables, ...g }) => ({
       ...g, seats: game_players || [], at: g.played_at ? Date.parse(g.played_at) : null,
+      tournament: Array.isArray(tournament_tables) ? tournament_tables.length > 0 : !!tournament_tables,   // one table at most: an object
     }));
   })().catch(e => { _officialGames = null; throw e; });
 }

@@ -10,7 +10,7 @@ let glFilterLocation = null;
 // The table size, All / 2p…6p / Solo (size-filter.js), and the period, All
 // time / Year / Month (period-filter.js): any change reloads. Solo lists the
 // solo games only (solo.js), never with the others.
-const size   = createSizeFilter('glSize', { onChange: () => { _capWithPicks(); _syncCharModeUI(); renderSources(); load(true); } });
+const size   = createSizeFilter('glSize', { onChange: () => { _capWithPicks(); _syncCharModeUI(); srf.setHidden(size.isSolo()); load(true); } });
 const period = createPeriodFilter('glPeriod', { onChange: () => load(true) });
 
 // Villain filter mode. 'only': games played entirely within the included set
@@ -89,18 +89,16 @@ async function init() {
     _onlySnapshot = saved.onlySnapshot;
     pace.restoreState(saved.pace);
     _syncCharModeUI();
-    glSources = new Set(saved.sources || []);
-    glRules   = new Set(saved.rules || []);
-    glTourOnly = !!saved.tourOnly;
+    srf.set(saved.srf);
   }
   keepViewState(() => ({
     count: size.value(), level: size.level(), location: glFilterLocation, period: period.get(),
     charMode: glCharMode, onlySnapshot: _onlySnapshot,
     pace: _paceState(),
-    sources: [...glSources], rules: [...glRules], tourOnly: glTourOnly,
+    srf: srf.get(),
     loaded: glGames.length,
   }));
-  renderSources();
+  srf.setHidden(size.isSolo());
   await Promise.all([loadLocationOptions(), _probeWithMode(), period.load()]);
   await load();
   // Load more until as many games are listed as before (stops if one fails).
@@ -112,61 +110,9 @@ async function init() {
   pace.updatePaceUI();   // initialize the pace swatches + My-boxes button
 }
 
-// ── SOURCES AND RULES (beta) ──────────────────────────────────────────────────
-// Two folded panels like Villains, each a set of pills, none picked at first
-// (no filter, every game); picking some shows only their games; the list
-// reloads when a panel closes (Done or its toggle), as Villains.
-// - Sources, the database's groups (get_game_page's source_filter):
-//   DiVilytics (recorded here and uploaded), Villainous Italia (its daily
-//   sync), Digital Villainous (online), Historical (the old logs); and apart,
-//   Tournament games only (tournament_only: the games of a tournament's tables).
-// - Rules (rules_filter): the presets (game-card.js), and Not recorded.
-const GL_SOURCES = [
-  ['divilytics', 'DiVilytics'], ['villainous-italia', 'Villainous Italia'],
-  ['digital-villainous', 'Digital Villainous'], ['historical', null],
-];
-const _glSourceName = id => id === 'historical' ? t('Historical') : GL_SOURCES.find(x => x[0] === id)[1];
-const _glRulesName  = id => id === 'none' ? t('Not recorded') : id === 'competitive' ? t(GAME_RULES.competitive.name) : GAME_RULES[id].name;
-const GL_RULES = ['wtia', 'i2e', 'competitive', 'none'];
-let glSources = new Set();
-let glRules   = new Set();
-let glTourOnly = false;
-
-function _glPills(ids, picked, nameOf, fn) {
-  return ids.map(id => `<button class="char-pill${picked.has(id) ? '' : ' excluded'}" type="button" aria-pressed="${picked.has(id)}" onclick="${fn}('${id}')">${_esc(nameOf(id))}</button>`).join('');
-}
-const _glSummary = names => names.length ? `<span class="sep"> | </span>${_esc(names.join(', '))}` : '';
-
-function renderSources() {
-  if (!IS_BETA || !document.getElementById('glSources')) return;
-  const solo = size.isSolo();
-  setVisible('srcFilterToggle', !solo);
-  setVisible('rulesFilterToggle', !solo);
-  if (solo) for (const k of ['src', 'rules']) if (document.getElementById(`${k}FilterPanel`).classList.contains('open')) _glPanel(k);
-  document.getElementById('glSources').innerHTML = _glPills(GL_SOURCES.map(x => x[0]), glSources, _glSourceName, 'glToggleSource');
-  document.getElementById('glTourOnly').innerHTML = `<button class="char-pill${glTourOnly ? '' : ' excluded'}" type="button" aria-pressed="${glTourOnly}" onclick="glToggleTourOnly()">🏟️ ${_esc(t('Tournament games only'))}</button>`;
-  document.getElementById('glRules').innerHTML = _glPills(GL_RULES, glRules, _glRulesName, 'glToggleRules');
-  // Each toggle sums up its picks: "Sources | DiVilytics, Tournaments".
-  document.getElementById('srcFilterSummary').innerHTML = _glSummary([
-    ...GL_SOURCES.map(x => x[0]).filter(id => glSources.has(id)).map(_glSourceName), ...(glTourOnly ? [t('Tournaments')] : [])]);
-  document.getElementById('rulesFilterSummary').innerHTML = _glSummary(GL_RULES.filter(id => glRules.has(id)).map(_glRulesName));
-}
-
-function glToggleSource(id) { glSources.has(id) ? glSources.delete(id) : glSources.add(id); renderSources(); }
-function glToggleRules(id)  { glRules.has(id) ? glRules.delete(id) : glRules.add(id); renderSources(); }
-function glToggleTourOnly() { glTourOnly = !glTourOnly; renderSources(); }
-
-// Opening a panel remembers its picks; closing it reloads when they changed.
-const _glPicks = () => JSON.stringify([[...glSources].sort(), [...glRules].sort(), glTourOnly]);
-const _glAtOpen = {};
-function _glPanel(k) {
-  const open = document.getElementById(`${k}FilterPanel`).classList.toggle('open');
-  document.getElementById(`${k}Chevron`).classList.toggle('open', open);
-  if (open) _glAtOpen[k] = _glPicks();
-  else if (_glPicks() !== _glAtOpen[k]) load(true);
-}
-const toggleSourceFilter = () => _glPanel('src');
-const toggleRulesFilter  = () => _glPanel('rules');
+// Sources and Rules (beta, source-rules-filter.js): the list reloads when a
+// panel closes with other picks; hidden on Solo.
+const srf = createSourceRulesFilter('glSrf', { onChange: () => load(true) });
 
 // ── DATA ──────────────────────────────────────────────────────────────────────
 
@@ -193,9 +139,7 @@ async function load(reset = true) {
     ? { with_filter: withArr, count_filter: countVal, location_filter: locVal, ...range }
     : { char_filter: charArr, count_filter: countVal, location_filter: locVal, ...range };
   // Sources and rules (beta): sent only when picked, the same calls as before otherwise.
-  if (IS_BETA && glSources.size) filters.source_filter = [...glSources];
-  if (IS_BETA && glRules.size)   filters.rules_filter  = [...glRules];
-  if (IS_BETA && glTourOnly)     filters.tournament_only = true;
+  Object.assign(filters, srf.params());
   const suffix  = withArr ? '_with' : '';
   const [{ data: newGames, error }, { data: total }] = await Promise.all([
     db.rpc('get_game_page' + suffix, { ...filters, page_offset: _gameOffset, page_size: PAGE_SIZE }),
