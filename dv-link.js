@@ -49,7 +49,7 @@ function _dvSectionHTML() {
       </div>
       <div class="identity-actions">${actions}</div>
     </div>`;
-  const head = `<div class="section-label">${t('Online games')}</div><div class="err" id="dvErr"></div>`;
+  const head = `<div class="section-label">Digital Villainous</div><div class="err" id="dvErr"></div>`;
   if (player) {
     return head + row(_esc(tn(matches, '{n} match', '{n} matches')),
       `<span class="identity-linked-badge">${t('Linked')}</span>

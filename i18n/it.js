@@ -809,7 +809,6 @@ window.I18N.it = {
     "Game {id}: competitive is for 2 players.": "Partita {id}: competitive è per 2 giocatori.",
     "Optional: wtia (The Worst Takes It All), i2e (Introduction to Evil), or competitive (2 players) with leftmost, 2, +1 and mulligan as played, separated by ;. Empty: not recorded.": "Facoltativo: wtia (The Worst Takes It All), i2e (Introduction to Evil), o competitive (2 giocatori) con leftmost, 2, +1 e mulligan come giocato, separati da ;. Vuoto: non registrate.",
     "Game rules": "Regole di gioco",
-    "Online games": "Partite online",
     "{n} match": "{n} partita",
     "{n} matches": "{n} partite",
     "Your Digital Villainous matches are yours here: on your player page and in your Game Log, out of the statistics for now.": "Le tue partite di Digital Villainous sono tue anche qui: nella tua pagina giocatore e nel Registro partite, per ora fuori dalle statistiche.",
