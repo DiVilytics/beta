@@ -684,6 +684,14 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .tn-draw-head-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: normal; font-weight: 400; }
 /* The tournament's QR codes, small, at its box's top right; Edit tournament options by Options. */
 .tn-box-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.tn-box-name { display: flex; align-items: baseline; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.tn-box-ico { flex-shrink: 0; }
+/* A phone: the name and its icon on the whole first line, the QR codes under it. */
+@media (max-width: 480px) {
+  .tn-box-head { flex-wrap: wrap; row-gap: 6px; }
+  .tn-box-name { flex-basis: 100%; }
+  .tn-box-qr { justify-content: flex-start; }
+}
 .tn-box-qr { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
 .tn-box-qr .tn-share-btn { min-width: 0; }
 .tn-options-title .tn-edit-opts { margin-left: auto; }

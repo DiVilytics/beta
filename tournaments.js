@@ -310,7 +310,7 @@ function tnRenderTournament() {
 
   root.innerHTML = `
     <div class="claim-game-info tn-state ${state.cls}">
-      <div class="tn-box-head"><div class="claim-date">${_esc(tnTour.name)}</div>${qr}</div>
+      <div class="tn-box-head"><div class="claim-date tn-box-name"><span class="tn-box-ico" aria-hidden="true">🏟️</span>${_esc(tnTour.name)}</div>${qr}</div>
       <div class="claim-meta">${fmtTournamentDate(tnTour)}</div>
       <div class="claim-meta">${organizer}</div>
       <div class="claim-meta">${nPlayers}</div>
