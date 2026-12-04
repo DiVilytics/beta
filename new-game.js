@@ -173,7 +173,7 @@ function startNewGameTour() {
     { el: ['#rulesToggle', '#rulesSummary'], prep: past(false), text: t('<b>Rules</b> (folded, what\'s set on the line under it): The Worst Takes It All (the original box), Introduction to Evil, or Competitive for 2 players. The next game starts with the same.') },
     { el: ['#fDateRow', '#durRoundsRow'], prep: past(true), text: t('In <b>Past game</b>, the date and time: <b>No time</b> if you only remember the day, <b>No date</b> if not even that. The duration and rounds are optional.') },
     { el: '.draw-mode-row', prep: past(false), text: t('The <b>draw pool</b>: the villains that can be drawn (narrow it to your boxes or to a pace). Beside it, the number of players.') },
-    { el: '#lineupBtns', prep: form, text: t('<b>🎲 Villains</b> fills the rows from the draw pool (all of them again once every row has one); <b>🔀 Random order</b> then shuffles the seats.') },
+    { el: '#lineupBtns', prep: form, text: t('<b>🎲 Villains</b> fills the rows from the draw pool (all of them again once every row has one); <b>🔀 Order</b> then shuffles the seats.') },
     { el: ['#orderSlots', '#orderAddBtn'], prep: form, text: t('A row per player, in play order. Pick the villain or tap 🎲 to draw one; ❌ removes the row, 👤 marks you and 👑 the winner; ⠿ drags a row to another seat. <b>+ Add player</b> adds a row.') },
     { el: '#footerDefault', prep: form, text: t('<b>Start game</b> starts the timer, as in the next steps. In Past game, <b>Save game</b> saves it right away.') },
     { el: ['#liveTime', '.live-turns'], prep: live(), text: t('The game is on: the timer runs from the start. A round ends when every player has had their turn: tap + when the first player is up again (− fixes a wrong tap).') },
@@ -869,7 +869,7 @@ function _updateActionBtns() {
     btn.title    = can ? t('Draw') : t('No villains left in the draw pool');
   }
   if (shuffleBtn) {
-    _setBtnLabel(shuffleBtn, `🔀 ${t('Random order')}`);
+    _setBtnLabel(shuffleBtn, `🔀 ${t('Order')}`);
     shuffleBtn.disabled = animating || filled < 2 || orderUnknown;
     shuffleBtn.title    = orderUnknown ? t('The play order is unknown') : filled < 2 && !animating ? t('Pick at least 2 villains first') : t('Random order');
   }
