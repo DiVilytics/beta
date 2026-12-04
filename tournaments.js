@@ -318,7 +318,7 @@ function tnRenderTournament() {
       <div class="claim-meta tn-options-title">
         <button class="tn-options-toggle" type="button" onclick="tnToggleOptions()" aria-expanded="${tnOptionsOpen}"><strong>${t('Options')}</strong> <span class="chevron${tnOptionsOpen ? ' open' : ''}">▼</span></button>
         <button class="tn-info" type="button" onclick="tnHelp()" title="${_esc(t('Tournament options'))}">ⓘ</button>
-        ${isOrg ? `<button class="btn btn-ghost btn-sm tn-edit-opts" type="button" onclick="tnOpenForm(tnTour)">${t('Edit tournament options')}</button>` : ''}
+        ${isOrg ? `<button class="btn btn-ghost btn-sm tn-edit-opts" type="button" onclick="tnOpenForm(tnTour)">${t('Edit options')}</button>` : ''}
       </div>
       <div class="tn-options${tnOptionsOpen ? '' : ' hidden'}">${options}</div>
     </div>
@@ -336,11 +336,12 @@ function tnRenderTournament() {
         : !mine && !isOrg && !_tnCode() && tnPlayers.some(p => !p.user_id) ? `<p class="tn-hint">${t('To claim your name, scan the tournament\'s QR code from an organizer, or open its link.')}</p>` : ''}
       ${_tnOrganizersHTML(user, isOrg)}`
       : tnView === 'standings' ? (ko ? _tnBracketHTML(mine) : _tnStandingsHTML(mine)) : _tnTablesHTML(mine)}
-    ${isOrg ? `<div class="claim-delete-row tn-bottom-row" id="tnLobbyActions">
+    ${isOrg ? `<div class="new-game-footer tn-bottom-row" id="tnLobbyActions">
       <button class="btn btn-danger" type="button" onclick="tnDelete()">${t('Delete tournament')}</button>
       ${lobby ? `<button class="btn btn-primary" type="button" onclick="tnStart()">${t('Start tournament')}</button>` : _tnNextStageHTML()}
     </div>` : ''}`;
   _tnDrawMount();
+  _tnBottomLines();
   _tnDrawBracket();
   requestAnimationFrame(() => _tnDrawBracket());   // once the fonts and portraits are laid out
 }
@@ -576,6 +577,16 @@ function _tnStageHTML(mine) {
     ${edit ? _tnDrawEditorHTML(tables) : ''}
     ${cards.length ? `<div class="tn-tables">${cards.map(tb => _tnTableHTML(tb, myId)).join('')}</div>` : ''}
 `;
+}
+
+// The bottom row as New Game's: its buttons in equal parts on one line, the
+// labels on two lines together when one doesn't fit (ui.js _balanceButtonLines;
+// the row is drawn again with the page, so it's balanced after each draw).
+let _tnLinesOn = false;
+function _tnBottomLines() {
+  if (!document.getElementById('tnLobbyActions')) return;
+  if (!_tnLinesOn) { _tnLinesOn = true; _initButtonLines(['#tnLobbyActions']); }
+  else _balanceButtonLines();
 }
 
 // The organizer's next draw, in the bottom row after Delete tournament: Draw
@@ -995,7 +1006,7 @@ function tnUndoStage() {
     bodyHTML:     `<p class="confirm-text">${isFinal
       ? t('Its table is cancelled, a game in progress included, and the tournament goes back to the end of stage {n}: the stages go on, or the final is drawn again.', { n: st - 1 })
       : st === 1
-      ? t('Its tables are cancelled, games in progress included, and the tournament goes back to before the start: the settings and the players change in Edit tournament options, and Start draws everything again.')
+      ? t('Its tables are cancelled, games in progress included, and the tournament goes back to before the start: the settings and the players change in Edit options, and Start draws everything again.')
       : t('Its tables are cancelled, games in progress included, and the tournament goes back to stage {n}: you can bring players back, then draw again.', { n: st - 1 })}</p>`,
     confirmLabel: t('Undo draw'),
     danger:       true,
@@ -1175,7 +1186,7 @@ function _tnVillainsFit(n, tour = tnTour, sizes = null) {
     document.querySelector('#tnRoot > .err')?.remove();   // an earlier no, now fixed
     return true;
   }
-  _tnShowError(t("With the draw pool's copies, {n} players can't all have different villains at their tables: add villains or copies in Edit tournament options.", { n }));
+  _tnShowError(t("With the draw pool's copies, {n} players can't all have different villains at their tables: add villains or copies in Edit options.", { n }));
   return false;
 }
 
@@ -1709,7 +1720,7 @@ async function startTournamentTour() {
     { el: ['#tnForm [data-help="match"]', '#tnForm [data-help="repeats"]'], prep: form(true), text: t('<b>Villains at a table</b>: any, or of one pace. <b>Villain repeats</b>: avoid giving a player a villain they already played, or allow it.') },
     { el: '#tnFormPlayers', prep: form(), text: t('The players\' names (👤 marks you, if you play too). They claim their names later, with the tournament\'s QR code.') },
     { el: '.tn-form-actions', prep: form(), text: t('<b>Create tournament</b>: its page opens. Everything can still change until the first game starts.') },
-    { el: ['.tn-box-qr', '.tn-edit-opts'], prep: page(0, 'players'), text: t('<b>Edit tournament options</b> changes it until the first game starts. <b>Organizer QR</b> adds other organizers; <b>Tournament QR</b> is for the players: they scan it and claim their name.') },
+    { el: ['.tn-box-qr', '.tn-edit-opts'], prep: page(0, 'players'), text: t('<b>Edit options</b> changes it until the first game starts. <b>Organizer QR</b> adds other organizers; <b>Tournament QR</b> is for the players: they scan it and claim their name.') },
     { el: '#tnLobbyActions', prep: page(0, 'players'), text: t('<b>Start tournament</b> draws stage 1: the tables and a villain for everyone.') },
     { el: '.tn-view-seg', prep: page(1), text: t('Once started: <b>Players</b> (claims, and Withdraw for a player who leaves), <b>Tables</b> and <b>Standings</b>.') },
     { el: '#tnDrawRows', prep: page(1), text: t('Each table is played on one phone: <b>Start game</b> runs it with New Game\'s timer, <b>Enter result</b> types it in afterwards. Until its game starts, an organizer edits it right here: drag the players by ⠿, pick a villain, or 🎲 draws it again by the tournament\'s rules (a seat or a whole table). Each change is saved at once; one that breaks the draw\'s rules is undone.') },

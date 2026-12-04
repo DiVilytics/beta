@@ -142,10 +142,10 @@
   "players": {
     "title": "Players",
     "paras": [
-      "The organizers type the names, in New tournament and then in Edit tournament options until the first game starts. A signed-in player claims theirs with That's me, at any time, but only from the tournament's QR code or link: an organizer shares it with Tournament QR (so can anyone who already claimed a name). From then on they show by their nickname, and their villains in the tournament's games are theirs; Release gives it all back. A tournament game's villains are claimed only this way, not on the game's page.",
+      "The organizers type the names, in New tournament and then in Edit options until the first game starts. A signed-in player claims theirs with That's me, at any time, but only from the tournament's QR code or link: an organizer shares it with Tournament QR (so can anyone who already claimed a name). From then on they show by their nickname, and their villains in the tournament's games are theirs; Release gives it all back. A tournament game's villains are claimed only this way, not on the game's page.",
       "An organizer can withdraw a player at any time: they leave the tournament, keep their points and are no longer drawn. If their game of the current stage hasn't started yet, they drop out of it (the last places); bringing them back before it starts takes the drop back. Bring back makes them play again from the next stage.",
       "Dropping out of a game is not withdrawing: the player leaves that game only (the last places) and is drawn in the next stage as usual.",
-      "Edit tournament options adds players after the start too, until the first game starts: stage 1 is drawn again with them. Later, an organizer adds a player with + Add player, under the players: they play from the next stage, starting from 0 points (not once the last stage is drawn). A player with no name typed is Player N until claimed."
+      "Edit options adds players after the start too, until the first game starts: stage 1 is drawn again with them. Later, an organizer adds a player with + Add player, under the players: they play from the next stage, starting from 0 points (not once the last stage is drawn). A player with no name typed is Player N until claimed."
     ]
   },
   "organizers": {
@@ -158,7 +158,7 @@
   "changes": {
     "title": "After the start",
     "paras": [
-      "Until the first game starts (a bye isn't a game) every setting can change, in Edit tournament options; changing the tables, the stages, the pool or the players draws stage 1 again. Once a game has started, only the name and the date change, nothing about the rules. Undo draw cancels the current stage's draw while none of its games is saved (undoing stage 1 goes back to before the start, and Start draws everything again).",
+      "Until the first game starts (a bye isn't a game) every setting can change, in Edit options; changing the tables, the stages, the pool or the players draws stage 1 again. Once a game has started, only the name and the date change, nothing about the rules. Undo draw cancels the current stage's draw while none of its games is saved (undoing stage 1 goes back to before the start, and Start draws everything again).",
       "Edit draw changes the current stage's draw by hand, at every table whose game hasn't started: drag the players to other seats or tables (the order at a table is its play order), pick each seat's villain, add a table. The draw's rules still hold: no table over the table size, and no villain twice at a table or over its copies in the stage.",
       "An organizer can fix any saved table with Edit result (places, drops, duration, rounds, play order) and enter the result of any table not saved yet with Enter result, also one a phone has open (say its battery died): that phone can no longer save it."
     ]
