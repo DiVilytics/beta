@@ -60,17 +60,36 @@ function groupByBox(chars, boxInfo, includeExtra = false) {
   return sorted;
 }
 
-function charSelectHTML(chars, selected = '', boxInfo) {
-  const byBox = groupByBox(chars, boxInfo);
+// A villain menu's options, grouped by box (in the boxes' order) or by pace
+// (green, yellow, orange, red, then those without one; by name in each).
+const MENU_PACES = [['green', '🟢', 'Green'], ['yellow', '🟡', 'Yellow'], ['orange', '🟠', 'Orange'], ['red', '🔴', 'Red']];
+function charSelectHTML(chars, selected = '', boxInfo, order = 'box') {
+  const groups = order === 'pace'
+    ? [...MENU_PACES.map(([id, dot, name]) => [`${dot} ${t(name)}`, chars.filter(c => c.pace === id)]),
+       [t('No pace'), chars.filter(c => !MENU_PACES.some(([id]) => id === c.pace))]]
+        .map(([label, cs]) => [label, cs.slice().sort((a, b) => villainName(a.name).localeCompare(villainName(b.name), LOCALE))])
+    : Object.entries(groupByBox(chars, boxInfo));
   let html = `<option value="">${t('Pick villain')}</option>`;
-  for (const [box, cs] of Object.entries(byBox)) {
-    html += `<optgroup label="${box}">`;
+  for (const [label, cs] of groups) {
+    if (!cs.length) continue;
+    html += `<optgroup label="${_esc(label)}">`;
     for (const c of cs) {
       html += `<option value="${c.name}"${c.name === selected ? ' selected' : ''}>${_esc(villainName(c.name))}</option>`;
     }
     html += '</optgroup>';
   }
   return html;
+}
+
+// The villain menus' order of one place (New Game, Edit draw): 'box' or
+// 'pace', remembered on this browser; menuOrderSegHTML draws its Box | Pace
+// switch, fn(order) the page's handler.
+const menuOrder = place => { try { return localStorage.getItem(`divilytics_menu_order_${place}`) === 'pace' ? 'pace' : 'box'; } catch (_) { return 'box'; } };
+function setMenuOrder(place, order) { try { localStorage.setItem(`divilytics_menu_order_${place}`, order); } catch (_) {} }
+function menuOrderSegHTML(place, fn) {
+  const on = menuOrder(place);
+  return `<div class="menu-order"><span class="menu-order-label">${t('Menus by')}</span><div class="seg seg-sm">${[['box', 'Box'], ['pace', 'Pace']].map(([id, name]) =>
+    `<button class="seg-btn${on === id ? ' on' : ''}" type="button" onclick="${fn}('${id}')">${t(name)}</button>`).join('')}</div></div>`;
 }
 
 // Shared pill-grid builder. Pass `activeClass` to control which CSS class

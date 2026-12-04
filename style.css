@@ -670,6 +670,13 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .filter-bar { margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
 /* Sources and Rules (beta, source-rules-filter.js): the Game Log's and the Charts'. */
 .srf { display: flex; flex-direction: column; gap: 8px; }
+/* Villain menus by box or pace (ui.js menuOrderSegHTML): New Game, Edit draw. */
+.menu-order { display: inline-flex; align-items: center; gap: 6px; }
+.section-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.section-label-row .menu-order { text-transform: none; letter-spacing: normal; font-weight: 400; }
+.menu-order-label { font-size: calc(12px * var(--ts)); color: var(--muted); }
+.tn-draw-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 4px 0 10px; }
+.tn-draw-head .pf-btn.rand { margin-left: auto; }
 /* Their pills, as the villains'. */
 .src-pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .src-hint { margin: 0; }

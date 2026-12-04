@@ -258,7 +258,7 @@ function _tnRenderRules() {
   ]) {
     const seg = document.getElementById(segId);
     const off = seg.classList.contains('disabled');
-    seg.innerHTML = Object.entries(rules).map(([id, r]) =>
+    seg.innerHTML = Object.entries(rules).filter(([, r]) => IS_BETA || !r.beta).map(([id, r]) =>
       `<button class="seg-btn${id === tnRule[kind] ? ' on' : ''}" type="button" onclick="tnPickRule('${kind}', '${id}')"${off ? ' disabled' : ''}>${t(r.name)}</button>`).join('');
     document.getElementById(hintId).textContent = t(rules[tnRule[kind]]?.hint || '');
   }

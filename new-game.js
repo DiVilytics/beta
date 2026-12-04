@@ -781,7 +781,12 @@ function _shuffleOrder() {
   _updateActionBtns();   // freeze the draw/shuffle/start buttons while spinning
 }
 
+// The villain menus' order (Box | Pace), remembered.
+function ngMenuOrder(order) { setMenuOrder('new-game', order); renderOrderSlots(); }
+
 function renderOrderSlots() {
+  const orderBox = document.getElementById('ngMenuOrder');
+  if (orderBox) orderBox.innerHTML = menuOrderSegHTML('new-game', 'ngMenuOrder');
   if (!Object.keys(slotTimers).length && !_drawsPending) _holdRowHeight(false);   // no draw running (one cut short included)
   const container = document.getElementById('orderSlots');
 
@@ -807,7 +812,7 @@ function renderOrderSlots() {
         </div>
         <div class="order-slot-info">
           <select class="order-slot-select" onchange="updateOrderSlot(${s.id}, this.value)" title="${t('Pick manually')}">
-            ${charSelectHTML(available, s.char, boxInfo)}
+            ${charSelectHTML(available, s.char, boxInfo, menuOrder('new-game'))}
           </select>
           <div class="order-slot-name">${nameTxt}</div>
           <span class="chevron order-slot-chevron" aria-hidden="true">▼</span>

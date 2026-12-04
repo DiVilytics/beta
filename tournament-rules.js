@@ -34,7 +34,9 @@
 //   tournamentVillainsFit(pool, sizes)       whether tables of these sizes can all
 //                                            have different villains from the pool
 //   tournamentPoolCopies(pool)               { villain: copies }
-//   TOURNAMENT_VILLAIN_MATCHES[id]           { name, hint }: any | pace (villain_match)
+//   TOURNAMENT_VILLAIN_MATCHES[id]           { name, hint }: any | pace | pace-plus (villain_match)
+//   tournamentRedrawVillains(tour, stage, before, ids, paceOf)
+//                                            new villains for some seats of a drawn stage
 //   tournamentDrawFinal(tour, players, tables) the final table, when there is one
 //   tournamentLastStage(tour)                the last stage (null: open, not ended)
 //   tournamentIsFinal(tour, stage)           whether a stage is the final table's
@@ -468,7 +470,11 @@ function _tnErrorMsg(error) {
 const TOURNAMENT_VILLAIN_MATCHES = {
   any:  { name: 'Any',       hint: 'Any villains at a table.' },
   pace: { name: 'Same pace', hint: 'Every table\'s villains of one pace, as the pool allows (else the neighboring paces).' },
+  // The beta's (the release draws it as Any until it has it).
+  'pace-plus': { name: 'Same pace+', hint: 'Every table\'s villains of one pace or its neighbors (yellow: green, yellow, orange), as the pool allows.', beta: true },
 };
+// Same pace+: a table's pace takes its neighbors too.
+const _tnPacePlus = tour => tour?.villain_match === 'pace-plus';
 // A villain a player already played: avoided while the pool allows, or not.
 const TOURNAMENT_VILLAIN_REPEATS = {
   avoid: { name: 'Avoid', hint: 'Nobody gets a villain they already played, while the pool allows it.' },
@@ -485,13 +491,14 @@ const _tnPaceGap = (a, b) => (!a || !b) ? 1 : Math.abs(TN_PACES.indexOf(a) - TN_
 // one with the most); its villains are then counted as taken, the ones with
 // the most copies left first, so the next tables see what's really left.
 // paceOf: villain → pace. Returns a pace per table (null: no pace in the pool).
-function _tnTablePaces(tables, copies, paceOf) {
+// plus (Same pace+): a pace's villains are its own and its neighbors'.
+function _tnTablePaces(tables, copies, paceOf, plus = false) {
   const left = { ...copies };
   const out = new Array(tables.length).fill(null);
   const order = _tnShuffle(tables.map((tb, i) => i)).sort((a, b) => tables[b].length - tables[a].length);
   for (const ti of order) {
     const n = tables[ti].length;
-    const free = pace => Object.keys(left).filter(v => paceOf[v] === pace && left[v] > 0);
+    const free = pace => Object.keys(left).filter(v => left[v] > 0 && (plus ? _tnPaceGap(pace, paceOf[v]) <= 1 : paceOf[v] === pace));
     const options = _tnShuffle(TN_PACES).map(p => ({ p, free: free(p) })).filter(o => o.free.length);
     if (!options.length) continue;
     const fits = options.filter(o => o.free.length >= n);
@@ -527,7 +534,10 @@ function tournamentPoolCopies(pool) {
 // all have different villains.
 const TN_DUP_COST  = 1e12;   // over every pace cost a stage could hold
 const TN_PACE_COST = 1e8;    // over every repeat a stage could hold (1000 each)
-function _tnAssignVillains(tables, copies, played = new Map(), used = {}, paces = null) {
+// A redraw also passes banned (per table, the villains of its seats kept) and
+// current (player → the villain they had: kept only when nothing else fits,
+// after repeats).
+function _tnAssignVillains(tables, copies, played = new Map(), used = {}, paces = null, banned = null, current = null) {
   const villains = Object.keys(copies);
   const P = tables.reduce((n, tb) => n + tb.length, 0), V = villains.length, T = tables.length;
   // Nodes: 0 start, 1..P players, then (table, villain), then villains, end.
@@ -543,8 +553,12 @@ function _tnAssignVillains(tables, copies, played = new Map(), used = {}, paces 
     who.push(id);
     edge(0, pi, 1, 0);
     const want = paces?.tables[ti];
-    villains.forEach((v, vi) => edge(pi, tvAt(ti, vi), 1, (want ? TN_PACE_COST * _tnPaceGap(want, paces.of[v]) ** 2 : 0)
-      + 1000 * (played.get(id)?.[v] || 0) + 10 * (used[v] || 0) + _tnRandInt(10)));
+    const gap = v => Math.max(0, _tnPaceGap(want, paces.of[v]) - (paces.plus ? 1 : 0));
+    villains.forEach((v, vi) => {
+      if (banned?.[ti]?.has(v)) return;   // at this table already (a redraw's seats kept)
+      edge(pi, tvAt(ti, vi), 1, (want ? TN_PACE_COST * gap(v) ** 2 : 0)
+        + 1000 * (played.get(id)?.[v] || 0) + 100 * (current?.get(id) === v ? 1 : 0) + 10 * (used[v] || 0) + _tnRandInt(10));
+    });
   }));
   for (let ti = 0; ti < T; ti++) villains.forEach((_, vi) => edge(tvAt(ti, vi), vAt(vi), 1, 0));
   // One edge per copy, the extra ones ever dearer: copies only when needed.
@@ -589,7 +603,60 @@ function _tnAssignVillains(tables, copies, played = new Map(), used = {}, paces 
 // null when the pool's copies can't give every table different villains.
 // paceOf (villain → pace) for Same pace (tour.villain_match).
 function _tnPaces(tour, tables, copies, paceOf) {
-  return tour.villain_match === 'pace' && paceOf ? { tables: _tnTablePaces(tables, copies, paceOf), of: paceOf } : null;
+  if (!['pace', 'pace-plus'].includes(tour.villain_match) || !paceOf) return null;
+  const plus = _tnPacePlus(tour);
+  return { tables: _tnTablePaces(tables, copies, paceOf, plus), of: paceOf, plus };
+}
+
+// A drawn stage's villains drawn again for some seats (Edit draw's 🎲: a seat,
+// a table, or every open table), by the stage's own rules: the pool's copies
+// (the seats kept count), never twice at a table, the table's pace (Same pace,
+// Same pace+: a table with seats kept keeps the pace of their villains, one
+// drawn whole gets one again), no villain a player already played (Avoid),
+// and if possible not the villain the seat had. stage: the stage's tables
+// [{ seats: [{ player_id, character }] }], the seats in ids drawn again, the
+// others kept; before: the stages before. → { player_id: villain }, or null
+// when the pool can't.
+function tournamentRedrawVillains(tour, stage, before, ids, paceOf = null) {
+  const want = new Set(ids);
+  const copies = tournamentPoolCopies(tour.villain_pool);
+  for (const tb of stage) for (const s of tb.seats) if (!want.has(s.player_id) && s.character) copies[s.character] = (copies[s.character] || 0) - 1;
+  for (const v of Object.keys(copies)) if (copies[v] <= 0) delete copies[v];
+  const tables = [], banned = [], kept = [];
+  for (const tb of stage) {
+    const ids = tb.seats.filter(s => want.has(s.player_id)).map(s => s.player_id);
+    if (!ids.length) continue;
+    tables.push(ids);
+    banned.push(new Set(tb.seats.filter(s => !want.has(s.player_id)).map(s => s.character)));
+    kept.push(tb.seats.filter(s => !want.has(s.player_id)).map(s => s.character));
+  }
+  if (!tables.length) return {};
+  const played = new Map(), used = {};
+  if (tour.villain_repeats !== 'allow') {
+    for (const tb of before) for (const s of tb.seats) {
+      const p = played.get(s.player_id) || played.set(s.player_id, {}).get(s.player_id);
+      p[s.character] = (p[s.character] || 0) + 1;
+      used[s.character] = (used[s.character] || 0) + 1;
+    }
+  }
+  // The tables' paces: from the seats kept (the commonest pace among them);
+  // a table drawn whole, one at random among those with villains enough for
+  // it (a redraw should change: the stage's draw takes the fullest), else as
+  // the stage's draw.
+  let paces = _tnPaces(tour, tables, copies, paceOf);
+  if (paces) {
+    paces.tables = paces.tables.map((p, i) => {
+      const counts = {};
+      for (const v of kept[i]) if (paceOf[v]) counts[paceOf[v]] = (counts[paceOf[v]] || 0) + 1;
+      const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+      if (top) return top[0];
+      const fits = TN_PACES.filter(pace => Object.keys(copies).filter(v => paces.plus ? _tnPaceGap(pace, paceOf[v]) <= 1 : paceOf[v] === pace).length >= tables[i].length);
+      return fits.length ? fits[_tnRandInt(fits.length)] : p;
+    });
+  }
+  const current = new Map(stage.flatMap(tb => tb.seats.filter(s => want.has(s.player_id)).map(s => [s.player_id, s.character])));
+  const pick = _tnAssignVillains(tables, copies, played, used, paces, banned, current);
+  return pick && Object.fromEntries(pick);
 }
 function tournamentStageVillains(tour, tables, before = [], paceOf = null) {
   const played = new Map(), used = {};

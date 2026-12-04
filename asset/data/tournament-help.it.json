@@ -127,6 +127,7 @@
     "paras": [
       "Qualsiasi: ogni tavolo riceve cattivi qualsiasi dalla riserva.",
       "Stessa velocità: i cattivi di ogni tavolo sono di una sola velocità (verde, gialla, arancione o rossa). Più tavoli possono avere la stessa velocità: i tavoli, dal più grande, prendono ciascuno la velocità con più cattivi diversi ancora liberi nella riserva, così le velocità seguono la riserva. Quando nessuna velocità ha abbastanza cattivi per un tavolo intero, i posti mancanti vengono dalle velocità vicine (come Velocità+ nella riserva), e solo se non c'è altro modo da quelle più lontane: il sorteggio non fallisce mai per la velocità.",
+      "Stessa velocità+: come Stessa velocità, ma la velocità di un tavolo comprende anche quelle vicine: un tavolo giallo può avere cattivi verdi, gialli e arancioni (come Velocità+ nella riserva), uno verde verdi e gialli. Ogni tavolo ha più cattivi tra cui scegliere, così i pochi cattivi di una velocità si esauriscono meno.",
       "La velocità viene prima del resto: un giocatore può ricevere un cattivo già giocato, se così il suo tavolo resta di una sola velocità. Mai lo stesso cattivo due volte a un tavolo e mai oltre le sue copie, come sempre. Anche il tavolo finale segue l'opzione. Non si cambia più una volta iniziata la prima partita."
     ]
   },

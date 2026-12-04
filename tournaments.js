@@ -615,6 +615,8 @@ function tnEditDraw() {
     id:           'tnDrawSheet',
     title:        `${t('Edit draw')} | ${tnStageLabel(st)}`,
     bodyHTML:     `<p class="modal-hint">${t('Drag the players by ⠿ to another seat or table, and pick each seat\'s villain. The order at a table is its play order.')}</p>
+                   <p class="modal-hint">${t('🎲 draws a villain again by the tournament\'s rules: a seat, a table, or every table.')}</p>
+                   <div class="tn-draw-tools"><button class="btn btn-ghost btn-sm" type="button" onclick="tnDrawRedrawAll()">🎲 ${t('Every table')}</button><span id="tnDrawOrder"></span></div>
                    <div class="err" id="tnDrawErr"></div>
                    <div class="tn-edit-rows tn-draw-rows" id="tnDrawRows"></div>
                    ${ko ? '' : `<button class="add-row-btn" type="button" onclick="tnDrawAddTable()">${t('+ Add table')}</button>`}
@@ -718,6 +720,7 @@ function _tnRenderDraw() {
       return `<div class="tn-draw-item tn-draw-head">
         <span>${t('Table {n}', { n: x.head })} <span class="tn-draw-size">${n} / ${tnTour.table_size}</span></span>
         ${!n && !ko ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnDrawRemoveTable(${x.head})">${t('Remove')}</button>` : ''}
+        ${n ? `<button class="pf-btn rand" type="button" onclick="tnDrawRedrawTable(${x.head})" title="${_esc(t('Draw this table\'s villains again'))}">🎲</button>` : ''}
         ${!n ? `<span class="tn-draw-empty">${t('Empty: drag players here; an empty table goes when you save.')}</span>` : ''}
       </div>`;
     }
@@ -727,15 +730,33 @@ function _tnRenderDraw() {
       <div class="drag-handle"><span class="drag-dots">⠿</span><span class="row-num">${seat}.</span>
         <img class="order-slot-portrait" src="${charImgSrc(x.character)}" onerror="this.src='asset/players/default.svg'" alt=""></div>
       <div class="order-slot-info">
-        <select class="order-slot-select" onchange="tnDrawVillain(${i}, this.value)" aria-label="${_esc(t('Pick villain'))}">${charSelectHTML(choices(x), x.character, tnBoxInfo)}</select>
+        <select class="order-slot-select" onchange="tnDrawVillain(${i}, this.value)" aria-label="${_esc(t('Pick villain'))}">${charSelectHTML(choices(x), x.character, tnBoxInfo, menuOrder('draw'))}</select>
         <div class="order-slot-name">${villainNameHTML(x.character)}<span class="tn-draw-player">${_esc(name)}${x.dropped ? ` | 🏳️ ${t('Withdrawn')}` : ''}</span></div>
         <span class="chevron order-slot-chevron" aria-hidden="true">▼</span>
       </div>
+      <div class="order-slot-actions"><button class="pf-btn rand" type="button" onclick="tnDrawRedrawSeat(${i})" title="${_esc(t('Draw this villain again'))}">🎲</button></div>
     </div>`;
   }).join('');
+  document.getElementById('tnDrawOrder').innerHTML = menuOrderSegHTML('draw', 'tnDrawMenuOrder');
   const err = _tnDrawProblem();
   if (err) showError('tnDrawErr', err); else clearError('tnDrawErr');
 }
+
+function tnDrawMenuOrder(order) { setMenuOrder('draw', order); _tnRenderDraw(); }
+
+// 🎲: those seats' villains drawn again by the tournament's rules
+// (tournamentRedrawVillains), the other seats and the locked tables kept.
+function _tnDrawRedraw(ids) {
+  if (!ids.length) return;
+  const before = tnTables.filter(tb => tb.stage < tnTour.current_stage);
+  const got = tournamentRedrawVillains(tnTour, [...tnDraw.locked, ..._tnDrawTables()], before, ids, _tnPaceOf());
+  if (!got) { showError('tnDrawErr', t('The draw pool has no villains left for these seats.')); return; }
+  for (const x of tnDraw.items) if (got[x.player_id]) x.character = got[x.player_id];
+  _tnRenderDraw();
+}
+function tnDrawRedrawSeat(i) { _tnDrawRedraw([tnDraw.items[i].player_id]); }
+function tnDrawRedrawTable(no) { _tnDrawRedraw(_tnDrawTables().find(tb => tb.table_no === no)?.seats.map(s => s.player_id) || []); }
+function tnDrawRedrawAll() { _tnDrawRedraw(_tnDrawTables().flatMap(tb => tb.seats.map(s => s.player_id))); }
 
 function tnDrawVillain(i, name) {
   if (name) tnDraw.items[i].character = name;
