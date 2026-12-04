@@ -88,7 +88,7 @@ const menuOrder = place => { try { return localStorage.getItem(`divilytics_menu_
 function setMenuOrder(place, order) { try { localStorage.setItem(`divilytics_menu_order_${place}`, order); } catch (_) {} }
 function menuOrderSegHTML(place, fn) {
   const on = menuOrder(place);
-  return `<div class="menu-order"><span class="menu-order-label">${t('Menus by')}</span><div class="seg seg-sm">${[['box', 'Box'], ['pace', 'Pace']].map(([id, name]) =>
+  return `<div class="menu-order"><span class="menu-order-label">${t('Menus:')}</span><div class="seg seg-sm">${[['box', 'Box'], ['pace', 'Pace']].map(([id, name]) =>
     `<button class="seg-btn${on === id ? ' on' : ''}" type="button" onclick="${fn}('${id}')">${t(name)}</button>`).join('')}</div></div>`;
 }
 
