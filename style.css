@@ -686,11 +686,11 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .tn-box-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .tn-box-name { display: flex; align-items: baseline; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
 .tn-box-ico { flex-shrink: 0; }
-/* A phone: the name and its icon on the whole first line, the QR codes under it. */
+/* A phone: the name and its icon on the whole first line, the QR codes under it, on the right as on wider screens. */
 @media (max-width: 480px) {
   .tn-box-head { flex-wrap: wrap; row-gap: 6px; }
   .tn-box-name { flex-basis: 100%; }
-  .tn-box-qr { justify-content: flex-start; }
+  .tn-box-head .tn-box-qr { flex-basis: 100%; justify-content: flex-end; }
 }
 .tn-box-qr { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
 .tn-box-qr .tn-share-btn { min-width: 0; }
