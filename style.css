@@ -676,7 +676,10 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .section-label-row .menu-order { text-transform: none; letter-spacing: normal; font-weight: 400; }
 .menu-order-label { font-size: calc(12px * var(--ts)); color: var(--muted); }
 .tn-draw-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
-.tn-draw-tools-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.tn-draw-tools-btns { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.tn-draw-tools-btns .btn { width: 100%; justify-content: center; }
+/* A phone: two buttons a row, half its width each. */
+@media (max-width: 480px) { .tn-draw-tools-btns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .tn-draw-foot { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
 .tn-draw-head-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: normal; font-weight: 400; }
 /* The tournament's QR codes, small, at its box's top right; Edit tournament options by Options. */

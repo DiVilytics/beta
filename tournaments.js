@@ -645,8 +645,8 @@ function _tnDrawEditorHTML(tables) {
       <div class="tn-draw-tools-btns">
         ${open ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnDrawRedrawAll()" title="${_esc(t('Draw every open table\'s villains again'))}">🎲 ${t('Villains')}</button>
           <button class="btn btn-ghost btn-sm" type="button" onclick="tnDrawShuffleAll()" title="${_esc(t('Shuffle the play order at every open table'))}">🔀 ${t('Order')}</button>` : ''}
-        <button class="btn btn-ghost btn-sm" type="button" onclick="tnUndoStage()"${off}>${t('Undo draw')}</button>
-        <button class="btn btn-ghost btn-sm" type="button" onclick="tnRedrawStage()"${off}>${t('Redraw')}</button>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="tnUndoStage()"${canUndo ? ` title="${_esc(t('Undo draw'))}"` : off}>↩️ ${t('Undo')}</button>
+        <button class="btn btn-ghost btn-sm" type="button" onclick="tnRedrawStage()"${canUndo ? ` title="${_esc(t('Draw the stage again from scratch'))}"` : off}>🔄 ${t('Redraw')}</button>
       </div>
     </div>
     <div class="err" id="tnDrawErr"></div>
@@ -1713,7 +1713,7 @@ async function startTournamentTour() {
     { el: '#tnLobbyActions', prep: page(0, 'players'), text: t('<b>Start tournament</b> draws stage 1: the tables and a villain for everyone.') },
     { el: '.tn-view-seg', prep: page(1), text: t('Once started: <b>Players</b> (claims, and Withdraw for a player who leaves), <b>Tables</b> and <b>Standings</b>.') },
     { el: '#tnDrawRows', prep: page(1), text: t('Each table is played on one phone: <b>Start game</b> runs it with New Game\'s timer, <b>Enter result</b> types it in afterwards. Until its game starts, an organizer edits it right here: drag the players by ⠿, pick a villain, or 🎲 draws it again by the tournament\'s rules (a seat or a whole table). Each change is saved at once; one that breaks the draw\'s rules is undone.') },
-    { el: '.tn-draw-tools', prep: page(1), text: t('<b>🎲 Villains</b> draws every open table\'s villains again, <b>🔀 Order</b> shuffles who plays first at each. <b>Undo draw</b> takes the stage back, <b>Redraw</b> draws it again from scratch: both until one of its games is saved. <b>Menus by</b> orders the villain menus by box or by pace.') },
+    { el: '.tn-draw-tools', prep: page(1), text: t('<b>🎲 Villains</b> draws every open table\'s villains again, <b>🔀 Order</b> shuffles who plays first at each. <b>↩️ Undo</b> takes the draw back, <b>🔄 Redraw</b> draws the stage again from scratch: both until one of its games is saved. <b>Menus by</b> orders the villain menus by box or by pace.') },
     { el: () => document.querySelector('#tnRoot .tn-table'), prep: page(1), text: t('A table started or saved shows as a card: a saved one has <b>Open game</b> and <b>Edit result</b>.') },
     { el: '#tnLobbyActions', prep: page(1), text: t('Once every table is saved, <b>Draw stage 2</b>, or <b>End tournament</b> to stop after this stage.') },
     { el: '.tn-standings', prep: page(1, 'standings'), text: t('<b>Standings</b>: the points, ties broken by the tiebreaks in their order. In a knockout, this tab is the <b>Bracket</b>.') },
