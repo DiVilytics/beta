@@ -323,16 +323,16 @@ function tnRenderTournament() {
   const nPlayers = tn(tnPlayers.length, '{n} player', '{n} players');
   const state = _tnState(mine);
 
-  // The QR codes, small, at the box's top right: the organizers' (theirs
-  // only) and the tournament's, for the players to claim their names (purple,
-  // the one to find): only the organizers and the players who claimed theirs
-  // share it (whoever only opened its link can claim, not pass it on).
-  const hasCode = isOrg || !!mine;
-  const qr = isOrg || hasCode ? `
+  // The QR codes, small, at the box's top right. An organizer's: the
+  // organizers' (to become one) and Sign-up QR (purple: the tournament with
+  // its claim code, for the players to claim their names; only organizers
+  // hand it out). Everyone else's: Tournament QR, the page only.
+  const qr = `
     <div class="tn-box-qr">
-      ${isOrg ? `<button class="btn btn-ghost btn-sm tn-org-qr" type="button" onclick="tnShareOrganizers()">${t('Organizer QR')}</button>` : ''}
-      ${hasCode ? `<button class="btn btn-primary btn-sm tn-share-btn" type="button" onclick="tnShare()">${t('Tournament QR')}</button>` : ''}
-    </div>` : '';
+      ${isOrg ? `<button class="btn btn-ghost btn-sm tn-org-qr" type="button" onclick="tnShareOrganizers()">${t('Organizer QR')}</button>
+        <button class="btn btn-primary btn-sm tn-share-btn" type="button" onclick="tnShareSignup()">${t('Sign-up QR')}</button>`
+        : `<button class="btn btn-ghost btn-sm tn-share-btn" type="button" onclick="tnShare()">${t('Tournament QR')}</button>`}
+    </div>`;
 
   const ctx  = { user, isOrg, lobby, mine };
   const rows = tnPlayers.map((p, i) => _tnPlayerRowHTML(p, i, ctx)).join('');
@@ -1135,9 +1135,18 @@ function _tnTableHTML(tb, myId) {
 
 // The QR code: with the claim code when you have it (an organizer, a player
 // with a name), so whoever scans it can claim theirs.
+// Tournament QR: the page only, to follow it (anyone shares it).
 function tnShare() {
+  _tnQR(t('Tournament QR'), t('Whoever scans this follows the tournament.'), '');
+}
+
+// Sign-up QR (an organizer's): the page with the tournament's claim code, so
+// the players who scan it claim their names.
+async function tnShareSignup() {
+  await _tnFetchCode();
   const code = _tnCode();
-  _tnQR(t('Share with players'), t('Players scan this to follow the tournament and claim their name.'), code ? `&c=${encodeURIComponent(code)}` : '');
+  if (!code) return _tnShowError(t('Only an organizer can do this.'));
+  _tnQR(t('Sign-up QR'), t('Players scan this to follow the tournament and claim their name.'), `&c=${encodeURIComponent(code)}`);
 }
 
 // The organizers' QR code: whoever scans it, signed in, can become one.
@@ -1749,7 +1758,7 @@ async function startTournamentTour() {
     { el: ['#tnForm [data-help="match"]', '#tnForm [data-help="repeats"]'], prep: form(true), text: t('<b>Villains at a table</b>: any, or of one pace. <b>Villain repeats</b>: avoid giving a player a villain they already played, or allow it.') },
     { el: '#tnFormPlayers', prep: form(), text: t('The players\' names (👤 marks you, if you play too). They claim their names later, with the tournament\'s QR code.') },
     { el: '.tn-form-actions', prep: form(), text: t('<b>Create tournament</b>: its page opens. Everything can still change until the first game starts.') },
-    { el: ['.tn-box-qr', '.tn-edit-opts'], prep: page(0, 'players'), text: t('<b>Edit options</b> changes it until the first game starts. <b>Organizer QR</b> adds other organizers; <b>Tournament QR</b> is for the players: they scan it and claim their name.') },
+    { el: ['.tn-box-qr', '.tn-edit-opts'], prep: page(0, 'players'), text: t('<b>Edit options</b> changes it until the first game starts. <b>Organizer QR</b> adds other organizers; <b>Sign-up QR</b> is for the players: they scan it and claim their name.') },
     { el: '#tnLobbyActions', prep: page(0, 'players'), text: t('<b>Start tournament</b> draws stage 1: the tables and a villain for everyone.') },
     { el: '.tn-view-seg', prep: page(1), text: t('Once started: <b>Players</b> (claims, and Withdraw for a player who leaves), <b>Tables</b> and <b>Standings</b>.') },
     { el: '#tnDrawRows', prep: page(1), text: t('Each table is played on one phone: <b>Start game</b> runs it with New Game\'s timer, <b>Enter result</b> types it in afterwards. Until its game starts, an organizer edits it right here: drag the players by ⠿, pick a villain, or 🎲 draws it again by the tournament\'s rules (a seat or a whole table). Each change is saved at once; one that breaks the draw\'s rules is undone.') },
