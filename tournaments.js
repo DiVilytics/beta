@@ -275,7 +275,7 @@ function _tnBusy() {
   const input = document.getElementById('tnAddName');
   // The draw being edited: saving, a row dragged, a villain menu open, a table added and still empty.
   const rows = document.getElementById('tnDrawRows');
-  if (tnDrawSaving || rows?.querySelector('.dragging') || rows?.contains(document.activeElement)
+  if (tnDrawSaving || tnDrawAnimating || rows?.querySelector('.dragging') || rows?.contains(document.activeElement)
       || (tnDraw && tnDraw.items.some((x, i, a) => 'head' in x && (!a[i + 1] || 'head' in a[i + 1])))) return true;
   return _tnFormOpen() || !!document.querySelector('.overlay.open')
     || (!!input && (input.value.trim() !== '' || document.activeElement === input));
@@ -297,12 +297,12 @@ function tnRenderTournament() {
   const nPlayers = tn(tnPlayers.length, '{n} player', '{n} players');
   const state = _tnState(mine);
 
-  // The QR codes on one row: the organizers' (theirs only) and the
-  // tournament's, for the players: purple, the one to find.
-  const actions = `
-    <div class="claim-share-row tn-qr-row">
-      ${isOrg ? `<button class="btn btn-ghost tn-org-qr" type="button" onclick="tnShareOrganizers()">${t('Organizer QR')}</button>` : ''}
-      <button class="btn btn-primary tn-share-btn" type="button" onclick="tnShare()">${t('Tournament QR')}</button>
+  // The QR codes, small, at the box's top right: the organizers' (theirs
+  // only) and the tournament's, for the players (purple, the one to find).
+  const qr = `
+    <div class="tn-box-qr">
+      ${isOrg ? `<button class="btn btn-ghost btn-sm tn-org-qr" type="button" onclick="tnShareOrganizers()">${t('Organizer QR')}</button>` : ''}
+      <button class="btn btn-primary btn-sm tn-share-btn" type="button" onclick="tnShare()">${t('Tournament QR')}</button>
     </div>`;
 
   const ctx  = { user, isOrg, lobby, mine };
@@ -310,7 +310,7 @@ function tnRenderTournament() {
 
   root.innerHTML = `
     <div class="claim-game-info tn-state ${state.cls}">
-      <div class="claim-date">${_esc(tnTour.name)}</div>
+      <div class="tn-box-head"><div class="claim-date">${_esc(tnTour.name)}</div>${qr}</div>
       <div class="claim-meta">${fmtTournamentDate(tnTour)}</div>
       <div class="claim-meta">${organizer}</div>
       <div class="claim-meta">${nPlayers}</div>
@@ -323,7 +323,6 @@ function tnRenderTournament() {
       <div class="tn-options${tnOptionsOpen ? '' : ' hidden'}">${options}</div>
     </div>
     ${state.after}
-    ${actions}
     ${_tnInviteHTML(user, isOrg)}
     ${lobby ? '' : _tnViewSegHTML()}
     ${lobby || tnView === 'players' ? `
@@ -497,9 +496,9 @@ async function tnHelp(section) {
 // over, who won and, for a player in it, their final place and points.
 // Where the tournament stands, inside its box (after its data, before its
 // Options): { cls, html, after }. Not started; running: its stage and the
-// tables saved (the box's border purple); over: 🏁, the winner and your place
-// (gold: there's a winner). after: Reopen, under the box, for an organizer
-// who ended it early.
+// tables saved; over: 🏁, the winner and your place (the box gold when there's
+// a winner; purple is the tables'). after: Reopen, under the box, for an
+// organizer who ended it early.
 function _tnState(mine) {
   if (!tnTour.finished_at) {
     if (tournamentState(tnTour) === 'lobby') return { cls: 'lobby', html: `<div class="claim-meta tn-state-line">${t('Not started')}</div>`, after: '' };
@@ -520,7 +519,7 @@ function _tnState(mine) {
   // Ended by an organizer, without a final: theirs to reopen.
   const reopen = _tnIsOrg(getCurrentUser()) && !ko && !tnTour.final_table && tnTour.ended_stage === tnTour.current_stage;
   return {
-    cls: 'finished',
+    cls: winners.length ? 'finished' : 'over',
     html: `
       <div class="claim-meta tn-state-line tn-over-title">🏁 ${t('Tournament over')}</div>
       ${winners.length ? `<div class="claim-meta">${tn(winners.length, 'Winner: {names}', 'Winners: {names}', { names: new Intl.ListFormat(LOCALE, { type: 'conjunction' }).format(winners) })}</div>` : ''}
@@ -643,7 +642,8 @@ function _tnDrawEditorHTML(tables) {
   return `
     <div class="tn-draw-tools">
       <div class="tn-draw-tools-btns">
-        ${open ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnDrawRedrawAll()" title="${_esc(t('Draw every open table\'s villains again'))}">🎲 ${t('Villains')}</button>` : ''}
+        ${open ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnDrawRedrawAll()" title="${_esc(t('Draw every open table\'s villains again'))}">🎲 ${t('Villains')}</button>
+          <button class="btn btn-ghost btn-sm" type="button" onclick="tnDrawShuffleAll()" title="${_esc(t('Shuffle the play order at every open table'))}">🔀 ${t('Random order')}</button>` : ''}
         <button class="btn btn-ghost btn-sm" type="button" onclick="tnUndoStage()"${off}>${t('Undo draw')}</button>
         <button class="btn btn-ghost btn-sm" type="button" onclick="tnRedrawStage()"${off}>${t('Redraw')}</button>
       </div>
@@ -663,7 +663,7 @@ function _tnDrawMount() {
   box.dataset.drag = '1';
   attachRowDrag(box, {
     rowSelector: '.tn-draw-item',
-    canStart: () => !tnDrawSaving,
+    canStart: () => !tnDrawSaving && !tnDrawAnimating,
     onDrop: (from, to) => {
       const items = tnDraw.items.slice();
       if (to !== from) items.splice(to, 0, items.splice(from, 1)[0]);
@@ -779,12 +779,12 @@ function _tnRenderDraw() {
     }
     seat++;
     const name = tnPlayerName(tnPlayers.find(p => p.id === x.player_id));
-    return `<div class="order-slot tn-draw-item${x.dropped ? ' dropped' : ''}">
+    return `<div class="order-slot tn-draw-item${x.dropped ? ' dropped' : ''}" data-i="${i}">
       <div class="drag-handle"><span class="drag-dots">⠿</span><span class="row-num">${seat}.</span>
         <img class="order-slot-portrait" src="${charImgSrc(x.character)}" onerror="this.src='asset/players/default.svg'" alt=""></div>
       <div class="order-slot-info">
         <select class="order-slot-select" onchange="tnDrawVillain(${i}, this.value)" aria-label="${_esc(t('Pick villain'))}">${charSelectHTML(choices(x), x.character, tnBoxInfo, menuOrder('draw'))}</select>
-        <div class="order-slot-name">${villainNameHTML(x.character)}<span class="tn-draw-player">${_esc(name)}${x.dropped ? ` | 🏳️ ${t('Withdrawn')}` : ''}</span></div>
+        <div class="order-slot-name"><span class="tn-draw-vname">${villainNameHTML(x.character)}</span><span class="tn-draw-player">${_esc(name)}${x.dropped ? ` | 🏳️ ${t('Withdrawn')}` : ''}</span></div>
         <span class="chevron order-slot-chevron" aria-hidden="true">▼</span>
       </div>
       <div class="order-slot-actions"><button class="pf-btn rand" type="button" onclick="tnDrawRedrawSeat(${i})" title="${_esc(t('Draw this villain again'))}">🎲</button></div>
@@ -802,12 +802,89 @@ function tnDrawMenuOrder(order) {
 // 🎲: those seats' villains drawn again by the tournament's rules
 // (tournamentRedrawVillains), the other seats and the locked tables kept.
 function _tnDrawRedraw(ids) {
-  if (!ids.length) return;
+  if (!ids.length || tnDrawAnimating) return;
   const before = tnTables.filter(tb => tb.stage < tnTour.current_stage);
   const got = tournamentRedrawVillains(tnTour, [...tnDraw.locked, ..._tnDrawTables()], before, ids, _tnPaceOf());
   if (!got) { showError('tnDrawErr', t('The draw pool has no villains left for these seats.')); return; }
-  for (const x of tnDraw.items) if (got[x.player_id]) x.character = got[x.player_id];
-  _tnDrawCommit();
+  _tnAnimateVillains(got, () => {
+    for (const x of tnDraw.items) if (got[x.player_id]) x.character = got[x.player_id];
+    _tnDrawCommit();
+  });
+}
+
+// Random order: each open table's players shuffled (their play order), as
+// New Game's Random order.
+function tnDrawShuffleAll() {
+  if (tnDrawAnimating) return;
+  const items = tnDraw.items.slice(), groups = [];
+  let cur = null;
+  items.forEach((x, i) => { if ('head' in x) groups.push(cur = []); else cur?.push(i); });
+  const next = items.slice();
+  for (const g of groups) {
+    const seats = g.map(i => items[i]);
+    for (let k = seats.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [seats[k], seats[j]] = [seats[j], seats[k]]; }
+    g.forEach((i, k) => { next[i] = seats[k]; });
+  }
+  _tnAnimateShuffle(groups, () => { tnDraw.items = next; _tnDrawCommit(); });
+}
+
+// The draw's animations, New Game's (new-game.js drawSlot, _shuffleOrder): a
+// 🎲 seat flicks through the pool's villains for a second, the rows one after
+// another, then lands; Random order flashes each table's rows through random
+// orders (each player keeps their number), then settles. Nothing else can be
+// done meanwhile, and the page doesn't reload (_tnBusy).
+let tnDrawAnimating = false;
+const _tnRowEl = i => document.querySelector(`#tnDrawRows .tn-draw-item[data-i="${i}"]`);
+function _tnAnimateVillains(got, done) {
+  const pool = tnTour.villain_pool.length ? [...new Set(tnTour.villain_pool)] : [];
+  const rows = tnDraw.items.map((x, i) => got[x.player_id] ? _tnRowEl(i) : null).filter(Boolean);
+  if (!rows.length || !pool.length) return done();
+  tnDrawAnimating = true;
+  let left = rows.length;
+  rows.forEach((el, k) => setTimeout(() => {
+    el.classList.add('spinning');
+    const portrait = el.querySelector('.order-slot-portrait'), name = el.querySelector('.tn-draw-vname');
+    let ticks = 0;
+    const timer = setInterval(() => {
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      if (portrait) portrait.src = charImgSrc(pick);
+      if (name) name.innerHTML = villainNameHTML(pick);
+      if (++ticks < 20) return;   // 20 × 50 ms: a second, as New Game's
+      clearInterval(timer);
+      const final = got[tnDraw.items[+el.dataset.i].player_id];
+      if (portrait) portrait.src = charImgSrc(final);
+      if (name) name.innerHTML = villainNameHTML(final);
+      el.classList.remove('spinning');
+      if (--left === 0) { tnDrawAnimating = false; done(); }
+    }, 50);
+  }, k * 60));
+}
+function _tnAnimateShuffle(groups, done) {
+  const tables = groups.map(g => g.map(i => ({ el: _tnRowEl(i), x: tnDraw.items[i], n: g.indexOf(i) + 1 }))).filter(g => g.length > 1 && g.every(r => r.el));
+  if (!tables.length) return done();
+  tnDrawAnimating = true;
+  tables.flat().forEach(r => r.el.classList.add('spinning'));
+  let ticks = 0;
+  const timer = setInterval(() => {
+    if (++ticks >= 10) {   // 10 × 100 ms: a second, as New Game's
+      clearInterval(timer);
+      tables.flat().forEach(r => r.el.classList.remove('spinning'));
+      tnDrawAnimating = false;
+      return done();
+    }
+    for (const g of tables) {
+      const perm = g.slice();
+      for (let k = perm.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [perm[k], perm[j]] = [perm[j], perm[k]]; }
+      g.forEach((r, k) => {
+        const s = perm[k];
+        const portrait = r.el.querySelector('.order-slot-portrait');
+        if (portrait) portrait.src = charImgSrc(s.x.character);
+        r.el.querySelector('.tn-draw-vname').innerHTML = villainNameHTML(s.x.character);
+        r.el.querySelector('.tn-draw-player').textContent = tnPlayerName(tnPlayers.find(p => p.id === s.x.player_id));
+        r.el.querySelector('.row-num').textContent = `${s.n}.`;
+      });
+    }
+  }, 100);
 }
 function tnDrawRedrawSeat(i) { _tnDrawRedraw([tnDraw.items[i].player_id]); }
 function tnDrawRedrawTable(no) { _tnDrawRedraw(_tnDrawTables().find(tb => tb.table_no === no)?.seats.map(s => s.player_id) || []); }
@@ -1613,11 +1690,11 @@ async function startTournamentTour() {
     { el: ['#tnForm [data-help="match"]', '#tnForm [data-help="repeats"]'], prep: form(true), text: t('<b>Villains at a table</b>: any, or of one pace. <b>Villain repeats</b>: avoid giving a player a villain they already played, or allow it.') },
     { el: '#tnFormPlayers', prep: form(), text: t('The players\' names (👤 marks you, if you play too). They claim their names later, with the tournament\'s QR code.') },
     { el: '.tn-form-actions', prep: form(), text: t('<b>Create tournament</b>: its page opens. Everything can still change until the first game starts.') },
-    { el: ['.tn-qr-row', '.tn-edit-opts'], prep: page(0, 'players'), text: t('<b>Edit tournament options</b> changes it until the first game starts. <b>Organizer QR</b> adds other organizers; <b>Tournament QR</b> is for the players: they scan it and claim their name.') },
+    { el: ['.tn-box-qr', '.tn-edit-opts'], prep: page(0, 'players'), text: t('<b>Edit tournament options</b> changes it until the first game starts. <b>Organizer QR</b> adds other organizers; <b>Tournament QR</b> is for the players: they scan it and claim their name.') },
     { el: '#tnLobbyActions', prep: page(0, 'players'), text: t('<b>Start tournament</b> draws stage 1: the tables and a villain for everyone.') },
     { el: '.tn-view-seg', prep: page(1), text: t('Once started: <b>Players</b> (claims, and Withdraw for a player who leaves), <b>Tables</b> and <b>Standings</b>.') },
     { el: '#tnDrawRows', prep: page(1), text: t('Each table is played on one phone: <b>Start game</b> runs it with New Game\'s timer, <b>Enter result</b> types it in afterwards. Until its game starts, an organizer edits it right here: drag the players by ⠿, pick a villain, or 🎲 draws it again by the tournament\'s rules (a seat or a whole table). Each change is saved at once; one that breaks the draw\'s rules is undone.') },
-    { el: '.tn-draw-tools', prep: page(1), text: t('<b>🎲 Villains</b> draws every open table\'s villains again. <b>Undo draw</b> takes the stage back, <b>Redraw</b> draws it again from scratch: both until one of its games is saved. <b>Menus by</b> orders the villain menus by box or by pace.') },
+    { el: '.tn-draw-tools', prep: page(1), text: t('<b>🎲 Villains</b> draws every open table\'s villains again, <b>🔀 Random order</b> shuffles who plays first at each. <b>Undo draw</b> takes the stage back, <b>Redraw</b> draws it again from scratch: both until one of its games is saved. <b>Menus by</b> orders the villain menus by box or by pace.') },
     { el: () => document.querySelector('#tnRoot .tn-table'), prep: page(1), text: t('A table started or saved shows as a card: a saved one has <b>Open game</b> and <b>Edit result</b>.') },
     { el: '#tnLobbyActions', prep: page(1), text: t('Once every table is saved, <b>Draw stage 2</b>, or <b>End tournament</b> to stop after this stage.') },
     { el: '.tn-standings', prep: page(1, 'standings'), text: t('<b>Standings</b>: the points, ties broken by the tiebreaks in their order. In a knockout, this tab is the <b>Bracket</b>.') },

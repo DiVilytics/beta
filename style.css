@@ -678,8 +678,10 @@ input[type="datetime-local"]:disabled::-webkit-calendar-picker-indicator { visib
 .tn-draw-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; }
 .tn-draw-tools-btns { display: flex; gap: 6px; flex-wrap: wrap; }
 .tn-draw-head-actions { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: normal; font-weight: 400; }
-/* The tournament's QR codes on one row; Edit tournament options by Options. */
-.tn-qr-row { gap: 8px; }
+/* The tournament's QR codes, small, at its box's top right; Edit tournament options by Options. */
+.tn-box-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.tn-box-qr { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
+.tn-box-qr .tn-share-btn { min-width: 0; }
 .tn-options-title .tn-edit-opts { margin-left: auto; }
 /* Their pills, as the villains'. */
 .src-pills { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -2655,8 +2657,7 @@ a.tn-card { display: block; color: inherit; text-decoration: none; }
 .tn-view-seg { width: 100%; }
 /* Your game, on top of Tables: your table, villain (mover and portrait), turn. */
 .tn-you { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-/* Where the tournament stands (tournaments.js _tnStateHTML): running purple, over gold (its winner). */
-.tn-state.running { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+/* Where the tournament stands (tournaments.js _tnState): over with a winner, gold (purple is the tables'). */
 .tn-state.finished { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); background: var(--gold-d); }
 .tn-state .tn-status.running { font-size: inherit; }
 .tn-state-line { margin-top: 8px; color: var(--text); }
