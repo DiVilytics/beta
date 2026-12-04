@@ -2659,6 +2659,8 @@ a.tn-card { display: block; color: inherit; text-decoration: none; }
 .tn-state.running { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .tn-state.finished { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); background: var(--gold-d); }
 .tn-state .tn-status.running { font-size: inherit; }
+.tn-state-line { margin-top: 8px; color: var(--text); }
+.tn-over-title { font-weight: 600; }
 .tn-you-villain { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .tn-you-villain .mover { margin-left: auto; }   /* on the right, the villain page's size (.cs-mover) */
 .tn-you-villain .char-portrait { width: 32px; height: 32px; }
