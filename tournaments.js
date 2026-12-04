@@ -178,7 +178,8 @@ async function tnLoadList() {
   tnMineIds = new Set((mine.data || []).map(r => r.tournament_id));
   const winners = await _tnListWinners(tnList.filter(tour => tour.finished_at));
   await _tnLoadProfiles([...tnList.flatMap(_tnCardOrganizers), ...[...winners.values()].flat().map(p => p.user_id)]);
-  tnWinners = new Map([...winners].map(([id, ps]) => [id, ps.map(tnPlayerName)]));
+  // Each winner's name, and their nickname once claimed (their profile's link).
+  tnWinners = new Map([...winners].map(([id, ps]) => [id, ps.map(p => ({ name: tnPlayerName(p), nick: p.user_id ? tnProfiles.get(p.user_id)?.nickname || null : null }))]));
   tnRenderList();
 }
 

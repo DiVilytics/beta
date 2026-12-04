@@ -2633,7 +2633,11 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 /* Built from the game page and the game cards: the info box, the action row
    and the rows (.claim-*), the tables as game cards with their chips. */
 .tn-list, .tn-tables { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
-a.tn-card { display: block; color: inherit; text-decoration: none; }
+.tn-card { position: relative; }
+/* The name's link covers the whole card; the winner's profile link sits on top. */
+.tn-card-link { color: inherit; text-decoration: none; }
+.tn-card-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.tn-card-winner-link { position: relative; z-index: 1; color: inherit; text-decoration: none; }
 .tn-card .card-top { margin-bottom: 4px; }
 /* A tournament's status (tournamentStatusHTML): running in the accent with the
    live game's pulsing dot, its card with the accent border; finished with 🏁. */
@@ -2825,7 +2829,8 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .tn-place-choices .btn { width: 100%; justify-content: center; }
 
 @media (hover: hover) {
-  a.tn-card:not(.running):hover { border-color: var(--s4); }
+  .tn-card:not(.running):hover { border-color: var(--s4); }
+  .tn-card-winner-link:hover { text-decoration: underline; text-underline-offset: 2px; }
 }
 
 /* ── CHARACTER STATS PAGE ─────────────────────────────────────────── */

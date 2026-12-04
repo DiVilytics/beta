@@ -257,7 +257,10 @@ function tournamentStatusHTML(tour) {
 }
 
 // rank: a player page's final place in it (a medal for the top three).
-// winners: a finished one's (names), under its details with 🥇.
+// winners: a finished one's ([{ name, nick }]), under its details with 🥇, a
+// claimed one linked to their profile. The card opens the tournament through
+// its name's link stretched over it (.tn-card-link), so the winner's own link
+// can sit on top.
 function tournamentCardHTML(tour, { organizer = null, isOrganizer = false, rank = null, winners = null } = {}) {
   const n = tour.tournament_players?.[0]?.count ?? 0;
   const meta = [
@@ -266,17 +269,19 @@ function tournamentCardHTML(tour, { organizer = null, isOrganizer = false, rank 
     fmtTournamentDate(tour),
     rank ? (rank <= 3 ? TOURNAMENT_MEDALS[rank - 1] : fmtPlace(rank)) : null,
   ].filter(Boolean).join(' | ');
+  const winner = w => w.nick
+    ? `<a class="tn-card-winner-link" href="players.html?nick=${encodeURIComponent(w.nick)}">${_esc(w.name)}</a>` : _esc(w.name);
   return `
-    <a class="game-card tn-card ${tournamentState(tour)}" href="tournaments.html?t=${tour.id}">
+    <div class="game-card tn-card ${tournamentState(tour)}">
       <div class="card-body">
         <div class="card-top">
-          <div class="card-date">${_esc(tour.name)}</div>
+          <a class="card-date tn-card-link" href="tournaments.html?t=${tour.id}">${_esc(tour.name)}</a>
           <div class="card-meta">${tournamentStatusHTML(tour)}</div>
         </div>
         <div class="tn-card-meta">${meta}</div>
-        ${winners?.length ? `<div class="tn-card-winner">${TOURNAMENT_MEDALS[0]} ${_esc(new Intl.ListFormat(LOCALE, { type: 'conjunction' }).format(winners))}</div>` : ''}
+        ${winners?.length ? `<div class="tn-card-winner">${TOURNAMENT_MEDALS[0]} ${new Intl.ListFormat(LOCALE, { type: 'conjunction' }).format(winners.map(winner))}</div>` : ''}
       </div>
-    </a>`;
+    </div>`;
 }
 
 // Wrap the HTML in a <div class="game-card"> and attach the optional
