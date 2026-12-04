@@ -294,7 +294,7 @@ function tnRenderTournament() {
   const organizer = tn(tnOrganizers.length, 'Organizer: {names}', 'Organizers: {names}', { names: _esc(_tnOrganizerNames(tnOrganizers) || '-') });
   const ko = tournamentIsKnockout(tnTour);
   const options = _tnOptionsHTML();
-  const status = [tournamentStatusHTML(tnTour), tn(tnPlayers.length, '{n} player', '{n} players')].join(' | ');
+  const nPlayers = tn(tnPlayers.length, '{n} player', '{n} players');
 
   // The QR codes on one row: the organizers' (theirs only) and the
   // tournament's, for the players: purple, the one to find.
@@ -312,7 +312,7 @@ function tnRenderTournament() {
       <div class="claim-date">${_esc(tnTour.name)}</div>
       <div class="claim-meta">${fmtTournamentDate(tnTour)}</div>
       <div class="claim-meta">${organizer}</div>
-      <div class="claim-meta">${status}</div>
+      <div class="claim-meta">${nPlayers}</div>
       <div class="claim-meta tn-options-title">
         <button class="tn-options-toggle" type="button" onclick="tnToggleOptions()" aria-expanded="${tnOptionsOpen}"><strong>${t('Options')}</strong> <span class="chevron${tnOptionsOpen ? ' open' : ''}">▼</span></button>
         <button class="tn-info" type="button" onclick="tnHelp()" title="${_esc(t('Tournament options'))}">ⓘ</button>
@@ -320,9 +320,9 @@ function tnRenderTournament() {
       </div>
       <div class="tn-options${tnOptionsOpen ? '' : ' hidden'}">${options}</div>
     </div>
+    ${_tnStateHTML(mine)}
     ${actions}
     ${_tnInviteHTML(user, isOrg)}
-    ${_tnOverHTML(mine)}
     ${lobby ? '' : _tnViewSegHTML()}
     ${lobby || tnView === 'players' ? `
       ${lobby ? `<div class="section-label">${t('Players')}</div>` : ''}
@@ -493,6 +493,21 @@ async function tnHelp(section) {
 
 // A finished tournament, above the tabs, highlighted like your game: that it's
 // over, who won and, for a player in it, their final place and points.
+// Under the tournament's data and options: where it stands, in a box of its
+// own. Not started; running: its stage and the tables saved (purple border);
+// over: 🏁, the winner and your place (gold border: there's a winner).
+function _tnStateHTML(mine) {
+  if (tnTour.finished_at) return _tnOverHTML(mine);
+  const state = tournamentState(tnTour);
+  if (state === 'lobby') return `<div class="claim-game-info tn-state lobby"><div class="claim-date">${t('Not started')}</div></div>`;
+  const stage = tnTables.filter(tb => tb.stage === tnTour.current_stage);
+  return `
+    <div class="claim-game-info tn-state running">
+      <div class="claim-date">${tournamentStatusHTML(tnTour)}</div>
+      <div class="claim-meta">${t('{n} of {m} tables saved', { n: stage.filter(tb => tb.saved_at).length, m: stage.length })}</div>
+    </div>`;
+}
+
 function _tnOverHTML(mine) {
   if (!tnTour.finished_at) return '';
   const rows = tournamentStandings(tnTour, tnTables, { players: tnPlayers });
@@ -508,7 +523,7 @@ function _tnOverHTML(mine) {
   // Ended by an organizer, without a final: theirs to reopen.
   const reopen = _tnIsOrg(getCurrentUser()) && !ko && !tnTour.final_table && tnTour.ended_stage === tnTour.current_stage;
   return `
-    <div class="claim-game-info tn-you">
+    <div class="claim-game-info tn-state finished">
       <div class="claim-date">🏁 ${t('Tournament over')}</div>
       ${winners.length ? `<div class="claim-meta">${tn(winners.length, 'Winner: {names}', 'Winners: {names}', { names: new Intl.ListFormat(LOCALE, { type: 'conjunction' }).format(winners) })}</div>` : ''}
       ${meLine ? `<div class="claim-meta tn-over-you">${meLine}</div>` : ''}
@@ -553,13 +568,13 @@ function _tnStageHTML(mine) {
   const atMine = tb => tb.seats.some(s => s.player_id === myId);
   const tables = tnTables.filter(tb => tb.stage === stage)
     .sort((a, b) => (atMine(b) - atMine(a)) || a.table_no - b.table_no);
-  const saved  = tables.filter(tb => tb.saved_at).length;
+  // (The tables saved: the state box on top, _tnStateHTML.)
   // An organizer edits the open tables right here (the editor); the others,
   // and everyone else's view, as cards.
   const edit   = _tnIsOrg(getCurrentUser()) && !tnTour.finished_at && tables.length > 0;
   const cards  = edit ? tables.filter(tb => !_tnDrawOpen(tb)) : tables;
   return `
-    <div class="section-label">${tnStageLabel(stage)} | ${t('{n} of {m} tables saved', { n: saved, m: tables.length })}</div>
+    <div class="section-label">${tnStageLabel(stage)}</div>
     ${edit ? _tnDrawEditorHTML(tables) : ''}
     ${cards.length ? `<div class="tn-tables">${cards.map(tb => _tnTableHTML(tb, myId)).join('')}</div>` : ''}
     ${_tnNextStageHTML(tables)}`;
