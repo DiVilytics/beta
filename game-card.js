@@ -257,7 +257,8 @@ function tournamentStatusHTML(tour) {
 }
 
 // rank: a player page's final place in it (a medal for the top three).
-function tournamentCardHTML(tour, { organizer = null, isOrganizer = false, rank = null } = {}) {
+// winners: a finished one's (names), under its details with 🥇.
+function tournamentCardHTML(tour, { organizer = null, isOrganizer = false, rank = null, winners = null } = {}) {
   const n = tour.tournament_players?.[0]?.count ?? 0;
   const meta = [
     isOrganizer ? t('Organizer') : organizer ? _esc(organizer) : null,
@@ -273,6 +274,7 @@ function tournamentCardHTML(tour, { organizer = null, isOrganizer = false, rank 
           <div class="card-meta">${tournamentStatusHTML(tour)}</div>
         </div>
         <div class="tn-card-meta">${meta}</div>
+        ${winners?.length ? `<div class="tn-card-winner">${TOURNAMENT_MEDALS[0]} ${_esc(new Intl.ListFormat(LOCALE, { type: 'conjunction' }).format(winners))}</div>` : ''}
       </div>
     </a>`;
 }

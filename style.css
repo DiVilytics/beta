@@ -2652,6 +2652,7 @@ a.tn-card { display: block; color: inherit; text-decoration: none; }
 /* A finished tournament's box: your place, in the text color. */
 .tn-over-you { color: var(--text); font-weight: 600; margin-top: 2px; }
 .tn-card-meta { font-size: calc(12px * var(--ts)); color: var(--muted); }
+.tn-card-winner { font-size: calc(13px * var(--ts)); font-weight: 600; color: var(--text); margin-top: 4px; }
 .tn-avatar { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
 .tn-row-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .tn-row-actions .pf-btn { width: 30px; height: 30px; font-size: calc(12px * var(--ts)); }

@@ -176,8 +176,33 @@ async function tnLoadList() {
   if (error) { root.innerHTML = loadErrorHTML(t("Couldn't load the tournaments"), error); return; }
   tnList = data || [];
   tnMineIds = new Set((mine.data || []).map(r => r.tournament_id));
-  await _tnLoadProfiles(tnList.flatMap(_tnCardOrganizers));
+  const winners = await _tnListWinners(tnList.filter(tour => tour.finished_at));
+  await _tnLoadProfiles([...tnList.flatMap(_tnCardOrganizers), ...[...winners.values()].flat().map(p => p.user_id)]);
+  tnWinners = new Map([...winners].map(([id, ps]) => [id, ps.map(tnPlayerName)]));
   tnRenderList();
+}
+
+// The finished tournaments' winners (their standings' 1st, ties included):
+// tournament id → [players]. Nothing for one that can't load.
+let tnWinners = new Map();
+async function _tnListWinners(finished) {
+  const out = new Map();
+  if (!finished.length) return out;
+  try {
+    const ids = finished.map(x => x.id);
+    const [tables, players] = await Promise.all([
+      _fetchInChunks(ids, chunk => db.from('tournament_tables')
+        .select('tournament_id, stage, table_no, saved_at, tournament_seats(player_id, position, place, dropped, character)').in('tournament_id', chunk)),
+      _fetchInChunks(ids, chunk => db.from('tournament_players').select('id, tournament_id, name, user_id, withdrawn_after, joined_stage').in('tournament_id', chunk)),
+    ]);
+    for (const tour of finished) {
+      const tbs = tables.filter(r => r.tournament_id === tour.id).map(r => ({ ...r, seats: r.tournament_seats || [] }));
+      const ps = players.filter(p => p.tournament_id === tour.id);
+      const byId = new Map(ps.map(p => [p.id, p]));
+      out.set(tour.id, tournamentStandings(tour, tbs, { players: ps }).filter(r => r.rank === 1).map(r => byId.get(r.player_id)).filter(Boolean));
+    }
+  } catch (_) {}
+  return out;
 }
 
 // A listed tournament's organizers (from tournament_organizers), the longest-standing first.
@@ -200,7 +225,7 @@ function tnRenderList() {
   const isYou = tour => tournamentState(tour) === 'running' && (tnMineIds.has(tour.id) || (!!me && _tnCardOrganizers(tour).includes(me)));
   const yours  = tnList.filter(isYou);
   const others = tnList.filter(tour => !isYou(tour));
-  const cards  = list => list.length ? `<div class="tn-list">${list.map(tour => tournamentCardHTML(tour, { organizer: _tnOrganizerNames(_tnCardOrganizers(tour)) })).join('')}</div>` : '';
+  const cards  = list => list.length ? `<div class="tn-list">${list.map(tour => tournamentCardHTML(tour, { organizer: _tnOrganizerNames(_tnCardOrganizers(tour)), winners: tnWinners.get(tour.id) })).join('')}</div>` : '';
   root.innerHTML = `
     <div class="list-header">
       <div class="results-hint">${tn(tnList.length, '{n} tournament', '{n} tournaments')}</div>
