@@ -572,7 +572,7 @@ function _tnStageHTML(mine) {
   const edit   = _tnIsOrg(getCurrentUser()) && !tnTour.finished_at && tables.length > 0;
   const cards  = edit ? tables.filter(tb => !_tnDrawOpen(tb)) : tables;
   return `
-    <div class="section-label">${tnStageLabel(stage)}</div>
+    <div class="section-label section-label-row"><span>${tnStageLabel(stage)}</span>${edit && tables.some(_tnDrawOpen) ? `<span id="tnDrawOrder">${menuOrderSegHTML('draw', 'tnDrawMenuOrder')}</span>` : ''}</div>
     ${edit ? _tnDrawEditorHTML(tables) : ''}
     ${cards.length ? `<div class="tn-tables">${cards.map(tb => _tnTableHTML(tb, myId)).join('')}</div>` : ''}
 `;
@@ -633,8 +633,8 @@ function _tnDrawInit() {
 }
 
 // The editor (an organizer's, the stage running): its tools on top (🎲 every
-// open table's villains, Undo draw, Redraw, the menus' order), then the open
-// tables, + Add table.
+// open table's villains, 🔀 their order, Undo draw, Redraw; the menus' order
+// is on the stage's title row), then the open tables, + Add table.
 function _tnDrawEditorHTML(tables) {
   _tnDrawInit();
   const canUndo = !tables.some(tb => tb.game_id);
@@ -648,7 +648,6 @@ function _tnDrawEditorHTML(tables) {
         <button class="btn btn-ghost btn-sm" type="button" onclick="tnUndoStage()"${off}>${t('Undo draw')}</button>
         <button class="btn btn-ghost btn-sm" type="button" onclick="tnRedrawStage()"${off}>${t('Redraw')}</button>
       </div>
-      <span id="tnDrawOrder">${open ? menuOrderSegHTML('draw', 'tnDrawMenuOrder') : ''}</span>
     </div>
     <div class="err" id="tnDrawErr"></div>
     ${open || tnDraw.items.length ? `<div class="tn-edit-rows tn-draw-rows" id="tnDrawRows"></div>` : ''}
