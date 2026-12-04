@@ -279,7 +279,8 @@ function _updateAuthUI() {
 }
 
 // ── NOTIFICATIONS (beta) ─────────────────────────────────────────────────────
-// Your open invitations to games you played (pending players, PLAYERS_SPEC.md):
+// Your open invitations to games you played (pending players, PLAYERS_SPEC.md)
+// and to tournament names (an organizer's):
 // their count beside the nav's avatar (to notifications.html), and a
 // Notifications row under the account in the settings panel. Counted once per
 // page once signed in (refreshNotificationCount: again after an answer).
@@ -287,8 +288,12 @@ let _notifCount = 0;
 async function refreshNotificationCount() {
   if (!IS_BETA || !_currentUser) _notifCount = 0;
   else {
-    const { count, error } = await db.from('pending_invites').select('id', { count: 'exact', head: true }).eq('invited_user', _currentUser.id);
-    _notifCount = error ? 0 : count || 0;
+    // Games you were named in, and tournament names you were invited to.
+    const [games, tours] = await Promise.all([
+      db.from('pending_invites').select('id', { count: 'exact', head: true }).eq('invited_user', _currentUser.id),
+      db.from('tournament_invites').select('id', { count: 'exact', head: true }).eq('invited_user', _currentUser.id),
+    ]);
+    _notifCount = (games.error ? 0 : games.count || 0) + (tours.error ? 0 : tours.count || 0);
   }
   _paintNotifCount();
 }

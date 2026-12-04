@@ -163,6 +163,85 @@ function _tnShowError(msg) {
   showError(el, msg);
 }
 
+// ── INVITATIONS ───────────────────────────────────────────────────────────────
+// An organizer invites someone on DiVilytics to an unclaimed name (Players
+// view: Invite, a player search); they answer from their notifications
+// (notifications.js): Accept takes the name, Decline keeps them from being
+// invited to it again. While it waits the row says so, with Withdraw.
+let tnInvites = new Map();   // player id → { id, invited_user }: the open ones (an organizer's view)
+async function _tnLoadInvites() {
+  tnInvites = new Map();
+  if (!_tnIsOrg(getCurrentUser()) || !tnPlayers.length || tnTouring) return;
+  const { data } = await db.from('tournament_invites').select('id, player_id, invited_user').in('player_id', tnPlayers.map(p => p.id));
+  for (const i of data || []) tnInvites.set(i.player_id, i);
+}
+
+const TN_INVITE_ERRORS = {
+  already_in_tournament: 'They already have a name in this tournament.',
+  declined:              'They declined this name: they can still claim it themselves with the Sign-up QR.',
+  name_claimed:          'Someone just claimed this name.',
+  invite_self:           'To take this name yourself, tap That\'s me.',
+  no_invite:             'This invitation was already answered or withdrawn.',
+};
+const _tnInviteError = e => TN_INVITE_ERRORS[e?.message] ? t(TN_INVITE_ERRORS[e.message]) : _tnErrorMsg(e);
+
+let _tnInvitePlayer = null;
+function tnOpenInvite(playerId) {
+  const p = tnPlayers.find(x => x.id === playerId);
+  if (!p) return;
+  _tnInvitePlayer = p;
+  document.getElementById('tnInviteTitle').textContent = t('Invite to {name}', { name: p.name });
+  const input = document.getElementById('tnInviteInput');
+  input.value = '';
+  document.getElementById('tnInviteError').classList.add('hidden');
+  _tnAttachInviteSearch();
+  openOverlay('tnInviteOverlay');
+  setTimeout(() => input.focus(), 50);
+}
+
+function _tnAttachInviteSearch() {
+  const input = document.getElementById('tnInviteInput');
+  if (input.dataset.wired) return;
+  input.dataset.wired = '1';
+  attachSearchBox({
+    inputId:    'tnInviteInput',
+    dropdownId: 'tnInviteDropdown',
+    debounceMs: 200,
+    fetchOptions: async q => {
+      const { data } = await db.from('profiles').select('id, nickname, avatar_url, default_avatar')
+        .ilike('nickname', `${q}%`).not('nickname', 'is', null).limit(10);
+      // Not you, nor anyone who already has a name in it.
+      const taken = new Set(tnPlayers.map(p => p.user_id).filter(Boolean).concat(getCurrentUser()?.id));
+      return (data || []).filter(p => !taken.has(p.id)).slice(0, 8);
+    },
+    renderOption: p => `
+      <div class="cs-option" data-id="${p.id}">
+        ${playerAvatarHTML(resolveAvatar(p))}
+        <span>${_esc(p.nickname)}</span>
+      </div>`,
+    onSelect: opt => tnInvite(opt.dataset.id),
+  });
+}
+
+async function tnInvite(userId) {
+  if (!_tnInvitePlayer) return;
+  const { error } = await db.rpc('invite_tournament_player', { target_player: _tnInvitePlayer.id, invitee: userId });
+  if (error) {
+    const err = document.getElementById('tnInviteError');
+    err.textContent = _tnInviteError(error);
+    err.classList.remove('hidden');
+    return;
+  }
+  closeOverlay('tnInviteOverlay');
+  await tnLoad(tnTour.id);
+}
+
+async function tnCancelInvite(inviteId) {
+  const { error } = await db.rpc('cancel_tournament_invite', { target: inviteId });
+  if (error) _tnShowError(_tnInviteError(error));
+  await tnLoad(tnTour.id);
+}
+
 // ── THE LIST ──────────────────────────────────────────────────────────────────
 
 async function tnLoadList() {
@@ -271,7 +350,8 @@ async function tnLoad(id, { quiet = false } = {}) {
   tnPlayers = playersRes.data || [];
   tnTables  = (tablesRes.data || []).map(tb => ({ ...tb, seats: (tb.tournament_seats || []).sort((a, b) => a.position - b.position) }));
   tnOrganizers = (orgsRes.data || []).map(o => o.user_id);
-  await _tnLoadProfiles([...tnOrganizers, ...tnPlayers.map(p => p.user_id), ...tnTables.map(tb => tb.recorder)]);
+  await _tnLoadInvites();
+  await _tnLoadProfiles([...tnOrganizers, ...tnPlayers.map(p => p.user_id), ...tnTables.map(tb => tb.recorder), ...[...tnInvites.values()].map(i => i.invited_user)]);
   if (_tnIsOrg(getCurrentUser())) _tnDropInvite();   // already one of them
   _tnSortPlayers();
   await _tnFetchCode();
@@ -440,15 +520,19 @@ function _tnPlayerRowHTML(p, i, { user, isOrg, lobby, mine }) {
   const canClaim = !p.user_id && !!user && !mine && (!!_tnCode() || isOrg);
   // Drops in saved games, and a withdrawal (the standings leave them out).
   const drops = tnTables.filter(tb => tb.game_id && tb.seats.some(x => x.player_id === p.id && x.dropped)).length;
+  const inv = !p.user_id && isOrg ? tnInvites.get(p.id) : null;
   const status = [
     // A late player's stage first: the row cuts what doesn't fit.
     p.joined_stage ? (tnTour.current_stage < p.joined_stage ? t('Plays from stage {n}', { n: p.joined_stage }) : t('Joined at stage {n}', { n: p.joined_stage })) : '',
-    p.user_id ? '' : t('Unclaimed'),
+    p.user_id ? '' : inv ? `⏳ ${t('Invited: {name}', { name: _esc(tnProfiles.get(inv.invited_user)?.nickname || '') })}` : t('Unclaimed'),
     drops ? `🏳️ ${tn(drops, '{n} drop', '{n} drops')}` : '',
     p.withdrawn_after != null ? t('Withdrawn after stage {n}', { n: p.withdrawn_after }) : '',
   ].filter(Boolean).join(' | ');
   const actions = [
     canClaim ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnClaim('${p.id}')">${t("That's me")}</button>` : '',
+    isOrg && !p.user_id && !tnTouring ? (inv
+      ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnCancelInvite('${inv.id}')">${t('Withdraw invite')}</button>`
+      : `<button class="btn btn-ghost btn-sm" type="button" onclick="tnOpenInvite('${p.id}')">${t('Invite')}</button>`) : '',
     isMine   ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnRelease('${p.id}')">${t('Release')}</button>` : '',
     isOrg && !lobby && !tnTour.finished_at
       ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnWithdraw('${p.id}', ${p.withdrawn_after == null})">${p.withdrawn_after == null ? t('Withdraw') : t('Bring back')}</button>` : '',

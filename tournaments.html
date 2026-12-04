@@ -311,6 +311,26 @@
 
 <!-- Confirmation sheets (Start, Delete, Remove) are injected on demand by openConfirmSheet (ui.js). -->
 
+<!-- Invite to a tournament's name (tournaments.js tnOpenInvite): a player search. -->
+<div class="overlay" id="tnInviteOverlay" onclick="if(event.target===this) closeOverlay('tnInviteOverlay')">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h3 id="tnInviteTitle"></h3>
+      <button class="sheet-close" onclick="closeOverlay('tnInviteOverlay')">×</button>
+    </div>
+    <div class="sheet-body">
+      <p class="modal-hint" data-i18n>Search their nickname: they get an invitation in their notifications, and the name is theirs once they accept.</p>
+      <div class="cs-search who-search">
+        <input type="text" id="tnInviteInput" placeholder="Search player…" maxlength="30" autocomplete="off" data-i18n-attr="placeholder">
+        <div class="cs-dropdown" id="tnInviteDropdown"></div>
+      </div>
+      <p class="modal-hint nt-error hidden" id="tnInviteError"></p>
+      <p class="modal-hint" data-i18n>Not on DiVilytics? Show them the Sign-up QR: they claim the name themselves.</p>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="config.js"></script>

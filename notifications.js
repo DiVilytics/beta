@@ -1,5 +1,7 @@
 // ── NOTIFICATIONS PAGE (beta) ────────────────────────────────────────────────
-// Your open invitations, newest first (pending players, PLAYERS_SPEC.md):
+// Your open invitations, newest first: tournament names an organizer invited
+// you to, on top (Accept: the name is yours; Decline: not invited to it
+// again); and games (pending players, PLAYERS_SPEC.md):
 // who named you, as which name, and the games it covers (their cards, your
 // seat marked pending), with Accept (the games go on your page, all at once)
 // and Decline (nobody can invite you to them again; you can still claim them
@@ -13,6 +15,8 @@ const NT_ERRORS = {
   no_profile:      'You need a nickname before you can accept.',
   seat_changed:    'This game was just changed or claimed. The page is up to date now.',
   not_your_invite: 'This invitation was withdrawn or already answered. The page is up to date now.',
+  name_claimed:    'Someone else claimed this name meanwhile. The page is up to date now.',
+  already_in_tournament: 'You already have a name in this tournament.',
 };
 const ntError = e => {
   const code = Object.keys(NT_ERRORS).find(k => e?.message?.includes(k));
@@ -36,6 +40,7 @@ function _ntSwitchHTML() {
   return `<div class="seg">${b('received', 'Received')}${b('sent', 'Sent')}</div>`;
 }
 let ntInvites = [];   // [{ id, created_at, inviter, name, pid, games: [g, newest first], seats: { gameId: [seat] } }]
+let ntTours = [];     // tournament invitations: [{ id, created_at, who, name, tour: { id, name } }], on top
 let ntMore = false;   // more invitations after these
 
 // Each load has its number: one overtaken by a newer (signing in and the
@@ -54,13 +59,14 @@ async function ntLoad() {
   }
   document.getElementById('ntSwitch').innerHTML = _ntSwitchHTML();
   ntInvites = [];
-  const ok = await ntLoadPage(no);
+  const [ok, tours] = await Promise.all([ntLoadPage(no), ntLoadTours()]);
   if (no !== ntLoadNo) return;   // a newer load draws the list
-  if (!ok) { root.innerHTML = loadErrorHTML(t('Could not load your notifications.')); return; }
-  if (!ntInvites.length) {
+  if (!ok || !tours) { root.innerHTML = loadErrorHTML(t('Could not load your notifications.')); return; }
+  ntTours = tours;
+  if (!ntInvites.length && !ntTours.length) {
     root.innerHTML = ntMode === 'sent'
-      ? emptyStateHTML('📤', t('No invitations waiting'), t('Those you send, from a game\'s page or an upload, show here until they\'re answered.'))
-      : emptyStateHTML('🔔', t('No notifications'), t('When someone names you in a game, the invitation shows up here.'));
+      ? emptyStateHTML('📤', t('No invitations waiting'), t('Those you send, from a game\'s page, an upload or a tournament, show here until they\'re answered.'))
+      : emptyStateHTML('🔔', t('No notifications'), t('When someone names you in a game or invites you to a tournament, the invitation shows up here.'));
     return;
   }
   ntRender();
@@ -96,6 +102,70 @@ async function ntLoadPage(no = ntLoadNo) {
   await ntLoadSeats(added.flatMap(i => i.games.slice(0, NT_SHOWN).map(g => [i, g.id])));
   if (no === ntLoadNo) ntInvites.push(...added);
   return true;
+}
+
+// The tournament invitations (to you, or yours still waiting): their
+// tournament, the name, the other side. Few at a time: all of them. null if
+// they couldn't load.
+async function ntLoadTours() {
+  const me = getCurrentUser();
+  const { data, error } = await db.from('tournament_invites')
+    .select('id, created_at, invited_by, invited_user, tournament_players(name, tournaments(id, name))')
+    .eq(ntMode === 'sent' ? 'invited_by' : 'invited_user', me.id).order('created_at', { ascending: false });
+  if (error) { console.warn('tournament notifications:', error); return null; }
+  const ids = [...new Set((data || []).map(i => ntMode === 'sent' ? i.invited_user : i.invited_by))];
+  const people = ids.length ? (await db.from('profiles').select('id, nickname').in('id', ids)).data || [] : [];
+  const nick = Object.fromEntries(people.map(p => [p.id, p.nickname]));
+  return (data || []).map(i => ({
+    id: i.id, created_at: i.created_at, who: nick[ntMode === 'sent' ? i.invited_user : i.invited_by] || t('A player'),
+    name: i.tournament_players?.name || '', tour: i.tournament_players?.tournaments || {},
+  }));
+}
+
+function ntTourCardHTML(i) {
+  const tour = `<a class="nt-tour-link" href="tournaments.html?t=${i.tour.id}">${_esc(i.tour.name || '')}</a>`;
+  return `
+    <section class="nt-card" id="ntt-${i.id}">
+      <div class="nt-head">
+        <p class="nt-title">🏟️ ${ntMode === 'sent'
+          ? t('You invited {who} to {tournament}', { who: `<strong>${_esc(i.who)}</strong>`, tournament: tour })
+          : t('{who} invites you to {tournament}', { who: `<strong>${_esc(i.who)}</strong>`, tournament: tour })}
+          <span class="nt-as">${t('as {name}', { name: `<span class="chip-pending">⏳ ${_esc(i.name)}</span>` })}</span></p>
+        <p class="nt-when">${fmtDateShort(i.created_at)}</p>
+      </div>
+      <p class="modal-hint nt-error hidden"></p>
+      <div class="nt-actions">${ntMode === 'sent'
+        ? `<span class="nt-waiting">⏳ ${t('Waiting for an answer')}</span><button class="btn btn-ghost btn-sm" type="button" onclick="ntTourAnswer('${i.id}', 'cancel_tournament_invite')">${t('Cancel')}</button>`
+        : `<button class="btn btn-ghost btn-sm" type="button" onclick="ntTourDecline('${i.id}')">${t('Decline')}</button>
+        <button class="btn btn-primary btn-sm" type="button" onclick="ntTourAnswer('${i.id}', 'accept_tournament_invite')">${t('Accept')}</button>`}
+      </div>
+    </section>`;
+}
+
+function ntTourDecline(id) {
+  const i = ntTours.find(x => x.id === id);
+  openConfirmSheet({
+    id: 'ntDeclineSheet',
+    title: t('Decline the invitation?'),
+    bodyHTML: `<p class="modal-hint">${t('Nobody can invite you to {name} again. You can still claim it yourself with the tournament\'s Sign-up QR.', { name: _esc(i?.name || '') })}</p>`,
+    confirmLabel: t('Decline'),
+    danger: true,
+    onConfirm: () => ntTourAnswer(id, 'decline_tournament_invite'),
+  });
+}
+
+async function ntTourAnswer(id, fn) {
+  const card = document.getElementById(`ntt-${id}`);
+  card?.querySelectorAll('button').forEach(b => { b.disabled = true; });
+  const { error } = await db.rpc(fn, { target: id });
+  if (error) {
+    const msg = card?.querySelector('.nt-error');
+    if (msg) { msg.textContent = ntError(error); msg.classList.remove('hidden'); }
+    card?.querySelectorAll('button').forEach(b => { b.disabled = false; });
+    if (/no_invite|name_claimed/.test(error.message || '')) await ntLoad();
+    return;
+  }
+  await Promise.all([ntLoad(), refreshNotificationCount()]);
 }
 
 // Every seat of these games ([invitation, game id] pairs), for their cards.
@@ -162,7 +232,7 @@ async function ntShowAll(id, btn) {
 
 function ntRender() {
   const root = document.getElementById('ntRoot');
-  root.innerHTML = ntInvites.map(ntCardHTML).join('');
+  root.innerHTML = ntTours.map(ntTourCardHTML).join('') + ntInvites.map(ntCardHTML).join('');
   for (const i of ntInvites) ntFillGames(i);
   if (ntMore) appendLoadMore(root, async () => { if (await ntLoadPage()) ntRender(); });
 }
@@ -201,7 +271,7 @@ async function ntAnswerGame(id, gameId, seatId, fn) {
     await ntLoadSeats(i.games.filter(g => !i.seats[g.id]).slice(0, all ? undefined : NT_SHOWN).map(g => [i, g.id]));
     ntFillGames(i, all);
   }
-  if (!ntInvites.length) await ntLoad();
+  if (!ntInvites.length && !ntTours.length) await ntLoad();
   refreshNotificationCount();
 }
 

@@ -3683,6 +3683,8 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .nt-card { background: var(--s1); border: 1px solid var(--border); border-radius: var(--r); padding: 14px; margin-bottom: 14px; }
 .nt-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 10px; }
 .nt-title { margin: 0; font-size: calc(14px * var(--ts)); line-height: 1.4; }
+.nt-tour-link { color: var(--text); font-weight: 600; text-decoration: none; }
+.nt-tour-link:hover { text-decoration: underline; text-underline-offset: 2px; }
 .nt-as { display: block; font-size: calc(12px * var(--ts)); color: var(--muted); }
 .nt-when { margin: 0; font-size: calc(11px * var(--ts)); color: var(--muted); white-space: nowrap; }
 .nt-games { display: flex; flex-direction: column; gap: 8px; }
