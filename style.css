@@ -2603,6 +2603,8 @@ input.order-slot-input[type="text"] { min-width: 0; height: 32px; padding: 0; bo
 .claim-share-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 4px 0 14px; }
 /* The creator's Delete game, last on the page. */
 .claim-delete-row { display: flex; justify-content: center; gap: 8px; margin-top: 28px; }
+/* A tournament's bottom row: Delete, then Start or the next draw and End tournament (tournaments.js). */
+.tn-bottom-row { flex-wrap: wrap; }
 /* Edit lineup: New Game's rows (.order-slot), without dragging or drawing. */
 #lineupSlots { display: flex; flex-direction: column; gap: 4px; }
 #lineupSlots .row-num { margin-right: 0; }

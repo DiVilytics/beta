@@ -334,9 +334,9 @@ function tnRenderTournament() {
         : !mine && !isOrg && !_tnCode() && tnPlayers.some(p => !p.user_id) ? `<p class="tn-hint">${t('To claim your name, scan the tournament\'s QR code from an organizer, or open its link.')}</p>` : ''}
       ${_tnOrganizersHTML(user, isOrg)}`
       : tnView === 'standings' ? (ko ? _tnBracketHTML(mine) : _tnStandingsHTML(mine)) : _tnTablesHTML(mine)}
-    ${isOrg ? `<div class="claim-delete-row" id="tnLobbyActions">
-      <button class="btn btn-danger btn-sm" type="button" onclick="tnDelete()">${t('Delete tournament')}</button>
-      ${lobby ? `<button class="btn btn-primary btn-sm" type="button" onclick="tnStart()">${t('Start tournament')}</button>` : ''}
+    ${isOrg ? `<div class="claim-delete-row tn-bottom-row" id="tnLobbyActions">
+      <button class="btn btn-danger" type="button" onclick="tnDelete()">${t('Delete tournament')}</button>
+      ${lobby ? `<button class="btn btn-primary" type="button" onclick="tnStart()">${t('Start tournament')}</button>` : _tnNextStageHTML()}
     </div>` : ''}`;
   _tnDrawMount();
   _tnDrawBracket();
@@ -577,16 +577,17 @@ function _tnStageHTML(mine) {
     <div class="section-label">${tnStageLabel(stage)}</div>
     ${edit ? _tnDrawEditorHTML(tables) : ''}
     ${cards.length ? `<div class="tn-tables">${cards.map(tb => _tnTableHTML(tb, myId)).join('')}</div>` : ''}
-    ${_tnNextStageHTML(tables)}`;
+`;
 }
 
-// The organizer's Draw stage (once every table of the stage is saved; Undo
-// draw and Redraw are the editor's, on top). The stages can end after any stage:
-// Draw the final (with one; at the last stage it's the only way on), End
+// The organizer's next draw, in the bottom row after Delete tournament: Draw
+// stage (once every table of the stage is saved: off until then, the reason
+// on hover; Undo draw and Redraw are the editor's, on top), then Draw the
+// final (with one; at the last stage it's the only way on), then End
 // tournament (without; the last stage ends it by itself).
-function _tnNextStageHTML(tables) {
-  const user = getCurrentUser();
-  if (!_tnIsOrg(user)) return '';
+function _tnNextStageHTML() {
+  if (!tnTour.current_stage || tnTour.finished_at) return '';
+  const tables = tnTables.filter(tb => tb.stage === tnTour.current_stage);
   const more  = tournamentMoreStages(tnTour);
   const ko    = tournamentIsKnockout(tnTour);   // its last stage is the final: no early end
   const atEnd = !tnTour.finished_at && tnTour.ended_stage == null && !tournamentIsFinal(tnTour, tnTour.current_stage);
@@ -595,16 +596,13 @@ function _tnNextStageHTML(tables) {
   const next  = tnTour.current_stage + 1;
   const ready = tables.every(tb => tb.saved_at);
   if (!more && !final && !end) return '';
-  const off = ready ? '' : ' disabled';
-  const btn = (cls, fn, label) => `<button class="btn ${cls} btn-sm" type="button" onclick="${fn}()"${off}>${label}</button>`;
-  const draws = [
+  const off = ready ? '' : ` disabled title="${_esc(t('Every table of this stage has to be saved first.'))}"`;
+  const btn = (cls, fn, label) => `<button class="btn ${cls}" type="button" onclick="${fn}()"${off}>${label}</button>`;
+  return [
+    more  ? btn('btn-primary', 'tnNextStage', ko && next === tnTour.stages ? t('Draw the final') : t('Draw stage {n}', { n: next })) : '',
     final ? btn(more ? 'btn-ghost' : 'btn-primary', 'tnDrawFinal', t('Draw the final')) : '',
     end   ? btn('btn-save', 'tnEndStages', t('End tournament')) : '',
-    more  ? btn('btn-primary', 'tnNextStage', ko && next === tnTour.stages ? t('Draw the final') : t('Draw stage {n}', { n: next })) : '',
   ].join('');
-  return `
-    <div class="claim-share-row" id="tnNextRow">${draws}</div>
-    ${draws && !ready ? `<p class="tn-hint tn-hint-center">${t('Every table of this stage has to be saved first.')}</p>` : ''}`;
 }
 
 // ── EDIT DRAW (in the Tables view) ──
@@ -1623,7 +1621,7 @@ async function startTournamentTour() {
     { el: '#tnDrawRows', prep: page(1), text: t('Each table is played on one phone: <b>Start game</b> runs it with New Game\'s timer, <b>Enter result</b> types it in afterwards. Until its game starts, an organizer edits it right here: drag the players by ⠿, pick a villain, or 🎲 draws it again by the tournament\'s rules (a seat or a whole table). Each change is saved at once; one that breaks the draw\'s rules is undone.') },
     { el: '.tn-draw-tools', prep: page(1), text: t('<b>🎲 Villains</b> draws every open table\'s villains again. <b>Undo draw</b> takes the stage back, <b>Redraw</b> draws it again from scratch: both until one of its games is saved. <b>Menus by</b> orders the villain menus by box or by pace.') },
     { el: () => document.querySelector('#tnRoot .tn-table'), prep: page(1), text: t('A table started or saved shows as a card: a saved one has <b>Open game</b> and <b>Edit result</b>.') },
-    { el: '#tnNextRow', prep: page(1), text: t('Once every table is saved, <b>Draw stage 2</b>, or <b>End tournament</b> to stop after this stage.') },
+    { el: '#tnLobbyActions', prep: page(1), text: t('Once every table is saved, <b>Draw stage 2</b>, or <b>End tournament</b> to stop after this stage.') },
     { el: '.tn-standings', prep: page(1, 'standings'), text: t('<b>Standings</b>: the points, ties broken by the tiebreaks in their order. In a knockout, this tab is the <b>Bracket</b>.') },
   ], { id: 'organizers', onEnd: () => location.replace(back) });
 }
