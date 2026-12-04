@@ -324,6 +324,7 @@ function tnRenderTournament() {
     </div>
     ${state.after}
     ${_tnInviteHTML(user, isOrg)}
+    ${tnTour.finished_at ? '' : _tnYourGameHTML(mine)}
     ${lobby ? '' : _tnViewSegHTML()}
     ${lobby || tnView === 'players' ? `
       ${lobby ? `<div class="section-label">${t('Players')}</div>` : ''}
@@ -772,6 +773,7 @@ function _tnRenderDraw() {
         <span class="tn-draw-head-actions">
           ${(tb => tb && n ? _tnTableActionHTML(tb) : '')(tnTables.find(tb => tb.stage === tnDraw.stage && tb.table_no === x.head))}
           ${!n && !ko ? `<button class="btn btn-ghost btn-sm" type="button" onclick="tnDrawRemoveTable(${x.head})">${t('Remove')}</button>` : ''}
+          ${n > 1 ? `<button class="pf-btn rand" type="button" onclick="tnDrawShuffleTable(${x.head})" title="${_esc(t('Shuffle this table\'s play order'))}">🔀</button>` : ''}
           ${n ? `<button class="pf-btn rand" type="button" onclick="tnDrawRedrawTable(${x.head})" title="${_esc(t('Draw this table\'s villains again'))}">🎲</button>` : ''}
         </span>
         ${!n ? `<span class="tn-draw-empty">${t('Empty: drag players here; an empty table goes when you save.')}</span>` : ''}
@@ -812,13 +814,16 @@ function _tnDrawRedraw(ids) {
   });
 }
 
-// Random order: each open table's players shuffled (their play order), as
-// New Game's Random order.
-function tnDrawShuffleAll() {
+// Random order: the players of every open table (🔀 on top) or of one (its
+// 🔀) shuffled, their play order, as New Game's Random order.
+function tnDrawShuffleAll() { _tnDrawShuffle(null); }
+function tnDrawShuffleTable(no) { _tnDrawShuffle(no); }
+function _tnDrawShuffle(only) {
   if (tnDrawAnimating) return;
   const items = tnDraw.items.slice(), groups = [];
   let cur = null;
-  items.forEach((x, i) => { if ('head' in x) groups.push(cur = []); else cur?.push(i); });
+  items.forEach((x, i) => { if ('head' in x) groups.push(cur = (only == null || x.head === only) ? [] : null); else cur?.push(i); });
+  for (let k = groups.length - 1; k >= 0; k--) if (!groups[k]) groups.splice(k, 1);
   const next = items.slice();
   for (const g of groups) {
     const seats = g.map(i => items[i]);
@@ -1457,7 +1462,7 @@ function tnBracketTable(tableId) {
 function _tnTablesHTML(mine) {
   const myId = mine?.id;
   const out = [];
-  if (!tnTour.finished_at) out.push(_tnYourGameHTML(mine) + _tnStageHTML(mine));
+  if (!tnTour.finished_at) out.push(_tnStageHTML(mine));   // (your game: above the views)
   for (let st = tnTour.finished_at ? tnTour.current_stage : tnTour.current_stage - 1; st >= 1; st--) {
     const tables = tnTables.filter(tb => tb.stage === st && tb.saved_at);
     if (!tables.length) continue;
