@@ -142,10 +142,10 @@
   "players": {
     "title": "Giocatori",
     "paras": [
-      "Gli organizzatori scrivono i nomi, in Nuovo torneo e poi in Modifica torneo finché non inizia la prima partita. Un giocatore che ha fatto l'accesso rivendica il suo con Sono io, in qualsiasi momento, ma solo dal codice QR o dal link del torneo: un organizzatore lo condivide con Condividi QR (può farlo anche chi ha già rivendicato un nome). Da lì compare con il suo nickname, e i suoi cattivi nelle partite del torneo sono suoi; Rilascia restituisce tutto. I cattivi di una partita del torneo si rivendicano solo così, non dalla pagina della partita.",
+      "Gli organizzatori scrivono i nomi, in Nuovo torneo e poi in Modifica opzioni torneo finché non inizia la prima partita. Un giocatore che ha fatto l'accesso rivendica il suo con Sono io, in qualsiasi momento, ma solo dal codice QR o dal link del torneo: un organizzatore lo condivide con QR torneo (può farlo anche chi ha già rivendicato un nome). Da lì compare con il suo nickname, e i suoi cattivi nelle partite del torneo sono suoi; Rilascia restituisce tutto. I cattivi di una partita del torneo si rivendicano solo così, non dalla pagina della partita.",
       "Un organizzatore può ritirare un giocatore in qualsiasi momento: lascia il torneo, tiene i suoi punti e non viene più sorteggiato. Se la sua partita della fase in corso non è ancora iniziata, la abbandona (gli ultimi posti); riammetterlo prima che inizi annulla l'abbandono. Riammetti lo fa giocare di nuovo dalla fase successiva.",
       "Abbandonare una partita non è ritirarsi: il giocatore lascia solo quella partita (gli ultimi posti) e viene sorteggiato nella fase successiva come sempre.",
-      "Modifica torneo aggiunge giocatori anche dopo l'inizio, finché non inizia la prima partita: la fase 1 viene sorteggiata di nuovo con loro. Dopo, un organizzatore aggiunge un giocatore con + Aggiungi giocatore, sotto i giocatori: gioca dalla fase successiva, partendo da 0 punti (non più una volta sorteggiata l'ultima fase). Un giocatore senza nome è Giocatore N finché non viene rivendicato."
+      "Modifica opzioni torneo aggiunge giocatori anche dopo l'inizio, finché non inizia la prima partita: la fase 1 viene sorteggiata di nuovo con loro. Dopo, un organizzatore aggiunge un giocatore con + Aggiungi giocatore, sotto i giocatori: gioca dalla fase successiva, partendo da 0 punti (non più una volta sorteggiata l'ultima fase). Un giocatore senza nome è Giocatore N finché non viene rivendicato."
     ]
   },
   "organizers": {
@@ -158,7 +158,7 @@
   "changes": {
     "title": "Dopo l'inizio",
     "paras": [
-      "Finché non inizia la prima partita (un riposo non è una partita) si può cambiare ogni impostazione, in Modifica torneo; cambiare tavoli, fasi, riserva o giocatori sorteggia di nuovo la fase 1. Una volta iniziata una partita, cambiano solo il nome e la data, niente delle regole. Annulla sorteggio cancella il sorteggio della fase in corso finché nessuna delle sue partite è salvata (annullare la fase 1 riporta a prima dell'inizio, e Inizia sorteggia tutto di nuovo).",
+      "Finché non inizia la prima partita (un riposo non è una partita) si può cambiare ogni impostazione, in Modifica opzioni torneo; cambiare tavoli, fasi, riserva o giocatori sorteggia di nuovo la fase 1. Una volta iniziata una partita, cambiano solo il nome e la data, niente delle regole. Annulla sorteggio cancella il sorteggio della fase in corso finché nessuna delle sue partite è salvata (annullare la fase 1 riporta a prima dell'inizio, e Inizia sorteggia tutto di nuovo).",
       "Modifica sorteggio cambia a mano il sorteggio della fase in corso, a ogni tavolo la cui partita non è iniziata: trascina i giocatori ad altri posti o tavoli (l'ordine a un tavolo è il suo ordine di gioco), scegli il cattivo di ogni posto, aggiungi un tavolo. Le regole del sorteggio restano: nessun tavolo oltre la dimensione dei tavoli, e nessun cattivo due volte allo stesso tavolo o oltre le sue copie nella fase.",
       "Un organizzatore può correggere qualsiasi tavolo salvato con Modifica risultato (posti, abbandoni, durata, round, ordine di gioco) e inserire con Inserisci risultato il risultato di qualsiasi tavolo non ancora salvato, anche uno che un telefono ha aperto (per esempio con la batteria scarica): quel telefono non potrà più salvarlo."
     ]
