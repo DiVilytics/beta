@@ -324,12 +324,15 @@ function tnRenderTournament() {
   const state = _tnState(mine);
 
   // The QR codes, small, at the box's top right: the organizers' (theirs
-  // only) and the tournament's, for the players (purple, the one to find).
-  const qr = `
+  // only) and the tournament's, for the players to claim their names (purple,
+  // the one to find): only the organizers and the players who claimed theirs
+  // share it (whoever only opened its link can claim, not pass it on).
+  const hasCode = isOrg || !!mine;
+  const qr = isOrg || hasCode ? `
     <div class="tn-box-qr">
       ${isOrg ? `<button class="btn btn-ghost btn-sm tn-org-qr" type="button" onclick="tnShareOrganizers()">${t('Organizer QR')}</button>` : ''}
-      <button class="btn btn-primary btn-sm tn-share-btn" type="button" onclick="tnShare()">${t('Tournament QR')}</button>
-    </div>`;
+      ${hasCode ? `<button class="btn btn-primary btn-sm tn-share-btn" type="button" onclick="tnShare()">${t('Tournament QR')}</button>` : ''}
+    </div>` : '';
 
   const ctx  = { user, isOrg, lobby, mine };
   const rows = tnPlayers.map((p, i) => _tnPlayerRowHTML(p, i, ctx)).join('');
@@ -358,8 +361,8 @@ function tnRenderTournament() {
       ${isOrg && !lobby && !ko && tournamentMoreStages(tnTour)
         ? `<button class="add-row-btn tn-late-btn" type="button" onclick="tnAddLatePlayer()">${t('+ Add player')}</button>
            <p class="tn-hint">${t('A player added now plays from stage {n}, starting from 0 points.', { n: tnTour.current_stage + 1 })}</p>` : ''}
-      ${!user ? `<p class="tn-hint">${t('Sign in to claim your name.')} <button class="btn btn-ghost btn-sm" type="button" onclick="goToSignIn()">${t('Sign in')}</button></p>`
-        : !mine && !isOrg && !_tnCode() && tnPlayers.some(p => !p.user_id) ? `<p class="tn-hint">${t('To claim your name, scan the tournament\'s QR code from an organizer, or open its link.')}</p>` : ''}
+      ${!user && _tnCode() && tnPlayers.some(p => !p.user_id)
+        ? `<p class="tn-hint">${t('Sign in to claim your name.')} <button class="btn btn-ghost btn-sm" type="button" onclick="goToSignIn()">${t('Sign in')}</button></p>` : ''}
       ${_tnOrganizersHTML(user, isOrg)}`
       : tnView === 'standings' ? (ko ? _tnBracketHTML(mine) : _tnStandingsHTML(mine)) : _tnTablesHTML(mine)}
     ${isOrg ? `<div class="new-game-footer tn-bottom-row" id="tnLobbyActions">
