@@ -1,7 +1,8 @@
 // ── SOURCES AND RULES FILTER ──────────────────────────────────────────
 // Two folded panels like the Game Log's Villains, shared by the Game Log and
 // the Charts: Sources (DiVilytics, Villainous Italia, Digital Villainous,
-// Historical, and apart Tournament games only) and Rules (the presets,
+// Competitive community, Wicked League, Historical, and apart Tournament games
+// only) and Rules (the presets,
 // game-card.js, and Not recorded). Each a set of pills, none picked at first:
 // no filter, every game; picking some keeps only their games. Picking doesn't
 // change the page: closing a panel (Done or its toggle) does, through
@@ -16,13 +17,15 @@
 //   f.setHidden(bool)   hidden on Solo (its games have neither)
 //
 // The groups are the database's (get_game_page's source_filter): DiVilytics is
-// recorded here and uploaded, Historical whatever isn't one of the other three.
+// recorded here and uploaded, Historical whatever isn't one of the others.
+// Competitive community and Wicked League: import_community.py's two sources.
 
-const SRF_SOURCES = ['divilytics', 'villainous-italia', 'digital-villainous', 'historical'];
+const SRF_SOURCES = ['divilytics', 'villainous-italia', 'digital-villainous', 'competitive-1v1', 'wicked-league', 'historical'];
 const SRF_RULES   = ['wtia', 'i2e', 'competitive', 'none'];
 const srfSourceGroup = source => source === 'divilytics' || source === 'upload' ? 'divilytics'
-  : source === 'villainous-italia' || source === 'digital-villainous' ? source : 'historical';
-const _srfSourceName = id => ({ divilytics: 'DiVilytics', 'villainous-italia': 'Villainous Italia', 'digital-villainous': 'Digital Villainous' })[id] || t('Historical');
+  : SRF_SOURCES.includes(source) ? source : 'historical';
+const _srfSourceName = id => ({ divilytics: 'DiVilytics', 'villainous-italia': 'Villainous Italia', 'digital-villainous': 'Digital Villainous',
+  'competitive-1v1': t('Competitive community'), 'wicked-league': 'Wicked League' })[id] || t('Historical');
 const _srfRulesName  = id => id === 'none' ? t('Not recorded') : id === 'competitive' ? t(GAME_RULES.competitive.name) : GAME_RULES[id].name;
 
 function createSourceRulesFilter(rootId, { onChange }) {

@@ -893,6 +893,7 @@ window.I18N.it = {
     "Rules: {rules}": "Regole: {rules}",
     "Rules": "Regole",
     "Not recorded": "Non registrate",
+    "Competitive community": "Comunità competitiva",
     "leftmost location": "luogo più a sinistra",
     "portrait": "ritratto",
     "{n} power each": "{n} Potere a testa",
