@@ -182,7 +182,7 @@ function fmtDateTime(iso) {
 // that day at 00:00 UTC, so the date is shown alone and read in UTC (local
 // time would move it to the day before west of UTC). The source too, for a
 // query that doesn't fetch the column.
-const DATE_ONLY_SOURCES = new Set(['villainous-italia']);
+const DATE_ONLY_SOURCES = new Set(['villainous-italia', 'competitive-1v1', 'wicked-league']);
 function isDateOnly(g) { return !!g && (g.time_unknown === true || DATE_ONLY_SOURCES.has(g.source)); }
 
 // ── A GAME'S DATE FIELD ──────────────────────────────────────────────────────

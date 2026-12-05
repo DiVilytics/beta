@@ -31,6 +31,7 @@ const CLAIM_ERRORS = {
   solo_locked:     "A solo game's difficulty, villain and result can't be changed.",
   tournament_seat: "This is a tournament game: its villains go to the players who claim their name in the tournament, with its QR code.",
   external_seat:   'This seat comes from an online game: its player links their account instead.',
+  community_seat:  'This game comes from the competitive community\'s records: its seats can\'t be claimed yet.',
   not_in_game:     'Only the player who recorded the game, or one who played it, can name the others.',
   invite_self:     'That\'s you: claim the villain instead.',
   declined:        'This player declined this seat. They can still claim it themselves with the QR code.',
@@ -158,7 +159,7 @@ function render() {
     } else if (isMine) {
       // Your own claim: let you release it (e.g. if you picked the wrong one).
       actionHTML = `<button class="btn btn-ghost btn-sm" onclick="releaseCharacter('${p.id}')">${t('Release')}</button>`;
-    } else if (!p.nickname && !myClaim && !claimGame.tournament) {
+    } else if (!p.nickname && !myClaim && !claimGame.tournament && !CLAIM_LOCKED_SOURCES.includes(claimGame.source)) {
       // A tournament game's villains go with the names claimed in the tournament.
       actionHTML = `<button class="btn btn-ghost btn-sm" onclick="claimCharacter('${p.id}')">${t('Claim')}</button>`;
     }
@@ -217,9 +218,13 @@ async function _loadPending() {
   for (const r of inv.data || []) claimInvites[r.pending_player_id] = r;
 }
 
+// The competitive community's games (import_community.py): their players are
+// kept hidden, for invitations to come; until then nobody claims or names them.
+const CLAIM_LOCKED_SOURCES = ['competitive-1v1', 'wicked-league'];
+
 function _claimCanName(seat, role) {
   if (seat.nickname || claimIsSolo() || claimGame.tournament || !role.isParticipant) return false;
-  if (['digital-villainous'].includes(claimGame.source)) return false;
+  if (['digital-villainous', ...CLAIM_LOCKED_SOURCES].includes(claimGame.source)) return false;
   const pend = seat.pending_player_id ? claimPending[seat.pending_player_id] : null;
   return !seat.pending_player_id || pend?.origin === 'invite';   // not an upload's or an external site's
 }

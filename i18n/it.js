@@ -947,6 +947,7 @@ window.I18N.it = {
     "{n} accepted": "{n} accettate",
     "People ({n})": "Persone ({n})",
     "This seat comes from an online game: its player links their account instead.": "Questo posto viene da una partita online: il suo giocatore collega invece il proprio account.",
+    "This game comes from the competitive community's records: its seats can't be claimed yet.": "Questa partita viene dai dati della comunità competitiva: i suoi posti non si possono ancora rivendicare.",
     "Only the player who recorded the game, or one who played it, can name the others.": "Solo chi ha registrato la partita, o chi l'ha giocata, può indicare gli altri.",
     "That's you: claim the villain instead.": "Sei tu: rivendica invece il cattivo.",
     "This player declined this seat. They can still claim it themselves with the QR code.": "Questo giocatore ha rifiutato questo posto. Può comunque rivendicarlo da sé con il codice QR.",
