@@ -407,7 +407,6 @@ window.I18N.it = {
     "Once every table is saved, <b>Draw stage 2</b>, or <b>End tournament</b> to stop after this stage.": "Quando tutti i tavoli sono salvati, <b>Sorteggia fase 2</b>, oppure <b>Concludi torneo</b> per fermarsi dopo questa fase.",
     "On the tournament's page, <em>Sign-up QR</em> is for the players: they scan it and claim their name. <em>Organizer QR</em> adds other organizers, all alike. Until the first game starts, <em>Edit options</em> changes everything.": "Nella pagina del torneo, <em>QR iscrizione</em> è per i giocatori: lo inquadrano e rivendicano il proprio nome. <em>QR organizzatori</em> aggiunge altri organizzatori, tutti con gli stessi poteri. Finché non inizia la prima partita, <em>Modifica opzioni</em> cambia tutto.",
     "Menus:": "Menù:",
-    "No pace": "Senza velocità",
     "Every table": "Tutti i tavoli",
     "🎲 draws a villain again by the tournament's rules: a seat, a table, or every table.": "🎲 sorteggia di nuovo un cattivo con le regole del torneo: un posto, un tavolo o tutti i tavoli.",
     "Draw this table's villains again": "Sorteggia di nuovo i cattivi di questo tavolo",

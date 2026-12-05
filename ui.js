@@ -61,12 +61,12 @@ function groupByBox(chars, boxInfo, includeExtra = false) {
 }
 
 // A villain menu's options, grouped by box (in the boxes' order) or by pace
-// (green, yellow, orange, red, then those without one; by name in each).
+// (green, yellow, orange, red, then gray: those without one; by name in each).
 const MENU_PACES = [['green', '🟢', 'Green'], ['yellow', '🟡', 'Yellow'], ['orange', '🟠', 'Orange'], ['red', '🔴', 'Red']];
 function charSelectHTML(chars, selected = '', boxInfo, order = 'box') {
   const groups = order === 'pace'
     ? [...MENU_PACES.map(([id, dot, name]) => [`${dot} ${t(name)}`, chars.filter(c => c.pace === id)]),
-       [t('No pace'), chars.filter(c => !MENU_PACES.some(([id]) => id === c.pace))]]
+       [`⚪ ${t('Gray')}`, chars.filter(c => !MENU_PACES.some(([id]) => id === c.pace))]]
         .map(([label, cs]) => [label, cs.slice().sort((a, b) => villainName(a.name).localeCompare(villainName(b.name), LOCALE))])
     : Object.entries(groupByBox(chars, boxInfo));
   let html = `<option value="">${t('Pick villain')}</option>`;
