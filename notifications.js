@@ -110,7 +110,7 @@ async function ntLoadPage(no = ntLoadNo) {
 async function ntLoadTours() {
   const me = getCurrentUser();
   const { data, error } = await db.from('tournament_invites')
-    .select('id, created_at, invited_by, invited_user, tournament_players(name, tournaments(id, name))')
+    .select('id, created_at, invited_by, invited_user, tournament_players(name, tournaments!tournament_players_tournament_id_fkey(id, name))')
     .eq(ntMode === 'sent' ? 'invited_by' : 'invited_user', me.id).order('created_at', { ascending: false });
   if (error) { console.warn('tournament notifications:', error); return null; }
   const ids = [...new Set((data || []).map(i => ntMode === 'sent' ? i.invited_user : i.invited_by))];
