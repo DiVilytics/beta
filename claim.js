@@ -208,7 +208,7 @@ function render() {
 async function _loadPending() {
   claimPending = {}; claimInvites = {};
   const pids = [...new Set(claimPlayers.map(p => p.pending_player_id).filter(Boolean))];
-  if (!IS_BETA || !getCurrentUser() || !pids.length) return;
+  if (!getCurrentUser() || !pids.length) return;
   const [pp, inv] = await Promise.all([
     db.from('pending_players').select('id, name, origin, created_by').in('id', pids),
     db.from('pending_invites').select('id, pending_player_id, invited_user, invited_by').in('pending_player_id', pids),
@@ -218,7 +218,7 @@ async function _loadPending() {
 }
 
 function _claimCanName(seat, role) {
-  if (!IS_BETA || seat.nickname || claimIsSolo() || claimGame.tournament || !role.isParticipant) return false;
+  if (seat.nickname || claimIsSolo() || claimGame.tournament || !role.isParticipant) return false;
   if (['digital-villainous'].includes(claimGame.source)) return false;
   const pend = seat.pending_player_id ? claimPending[seat.pending_player_id] : null;
   return !seat.pending_player_id || pend?.origin === 'invite';   // not an upload's or an external site's
@@ -350,7 +350,7 @@ function _syncEditDateLink() {
 
 // The rules in Edit details (beta; none in Solo): Competitive only on a game of 2.
 let _editRules = null;
-const _editRulesShown = () => IS_BETA && !claimIsSolo();
+const _editRulesShown = () => !claimIsSolo();
 function editRulesPreset(id) { _editRules = gameRulesPick(id, _editRules?.preset === 'competitive' ? _editRules : GAME_RULES_COMPETITIVE); _renderEditRules(); }
 function editRulesOption(key, value) { if (_editRules?.preset === 'competitive') { _editRules = { ..._editRules, [key]: value }; _renderEditRules(); } }
 function _renderEditRules() {

@@ -1,4 +1,12 @@
 {
+  "2026-11-30": {
+    "title": "Regole di gioco, un nuovo sorteggio e Digital Villainous",
+    "items": [
+      "Regole di gioco: registra The Worst Takes It All, Introduction to Evil o Competitivo (1 vs 1) in Nuova partita, nella pagina di una partita e per un torneo; il Registro partite e i Grafici si filtrano per regole e per fonte (DiVilytics, Villainous Italia, Storiche, solo partite di torneo).",
+      "Tornei: gli organizzatori modificano il sorteggio direttamente in Tavoli (🎲 ripesca i cattivi, 🔀 l'ordine di gioco, Stessa velocità+) e invitano giocatori ai suoi nomi, che accettano dalle Notifiche; il QR iscrizione, e il vincitore 🥇 sulla scheda di un torneo concluso.",
+      "Digital Villainous: collega il tuo account da Account con un codice da usare una volta; le tue partite online contano come quelle dal vivo, e la vista Digital Villainous della tua pagina le mostra tutte, anche contro l'IA."
+    ]
+  },
   "2026-11-23": {
     "title": "Cattivi della stessa velocità, e i tuoi spareggi",
     "items": [

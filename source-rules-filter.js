@@ -1,4 +1,4 @@
-// ── SOURCES AND RULES FILTER (beta) ──────────────────────────────────────────
+// ── SOURCES AND RULES FILTER ──────────────────────────────────────────
 // Two folded panels like the Game Log's Villains, shared by the Game Log and
 // the Charts: Sources (DiVilytics, Villainous Italia, Digital Villainous,
 // Historical, and apart Tournament games only) and Rules (the presets,
@@ -28,7 +28,7 @@ const _srfRulesName  = id => id === 'none' ? t('Not recorded') : id === 'competi
 function createSourceRulesFilter(rootId, { onChange }) {
   const st = { sources: new Set(), rules: new Set(), tour: false };
   const root = document.getElementById(rootId);
-  if (!root || !IS_BETA) {
+  if (!root) {
     return { params: () => ({}), matches: () => true, get: () => null, set() {}, setHidden() {} };
   }
   const picks = () => JSON.stringify([[...st.sources].sort(), [...st.rules].sort(), st.tour]);

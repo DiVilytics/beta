@@ -470,8 +470,7 @@ function _tnErrorMsg(error) {
 const TOURNAMENT_VILLAIN_MATCHES = {
   any:  { name: 'Any',       hint: 'Any villains at a table.' },
   pace: { name: 'Same pace', hint: 'Every table\'s villains of one pace, as the pool allows (else the neighboring paces).' },
-  // The beta's (the release draws it as Any until it has it).
-  'pace-plus': { name: 'Same pace+', hint: 'Every table\'s villains of one pace or its neighbors (yellow: green, yellow, orange), as the pool allows.', beta: true },
+  'pace-plus': { name: 'Same pace+', hint: 'Every table\'s villains of one pace or its neighbors (yellow: green, yellow, orange), as the pool allows.' },
 };
 // Same pace+: a table's pace takes its neighbors too.
 const _tnPacePlus = tour => tour?.villain_match === 'pace-plus';

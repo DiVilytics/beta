@@ -1,4 +1,12 @@
 {
+  "2026-11-30": {
+    "title": "Game rules, invitations and a new draw",
+    "items": [
+      "Game rules: record The Worst Takes It All, Introduction to Evil or Competitive (1 vs 1) in New Game, on a game's page and for a tournament; the Game Log and the Charts filter by rules and by source (DiVilytics, Villainous Italia, Historical, tournament games only).",
+      "Tournaments: organizers edit the draw right in Tables, draw a seat's, a table's or every villain again (🎲), shuffle the play order (🔀), and pick Same pace+; the Sign-up QR lets players claim their name, and a finished tournament shows its winner 🥇.",
+      "Invitations: name who played a free seat on a game's page, name the other players in an uploaded file, or invite players to a tournament's names; they accept from Notifications (🔔 by your avatar)."
+    ]
+  },
   "2026-11-23": {
     "title": "Knockout, tiebreaks and Speed to win",
     "items": [

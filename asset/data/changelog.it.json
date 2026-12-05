@@ -1,4 +1,12 @@
 {
+  "2026-11-30": {
+    "title": "Regole di gioco, inviti e un nuovo sorteggio",
+    "items": [
+      "Regole di gioco: registra The Worst Takes It All, Introduction to Evil o Competitivo (1 vs 1) in Nuova partita, nella pagina di una partita e per un torneo; il Registro partite e i Grafici si filtrano per regole e per fonte (DiVilytics, Villainous Italia, Storiche, solo partite di torneo).",
+      "Tornei: gli organizzatori modificano il sorteggio direttamente in Tavoli, ripescano il cattivo di un posto, di un tavolo o tutti (🎲), mescolano l'ordine di gioco (🔀) e scelgono Stessa velocità+; con il QR iscrizione i giocatori rivendicano il proprio nome, e un torneo concluso mostra il vincitore 🥇.",
+      "Inviti: indica chi ha giocato un posto libero dalla pagina di una partita, gli altri giocatori in un file caricato, o invita giocatori ai nomi di un torneo; accettano dalle Notifiche (🔔 accanto al tuo avatar)."
+    ]
+  },
   "2026-11-23": {
     "title": "Eliminazione diretta, spareggi e Rapidità di vittoria",
     "items": [

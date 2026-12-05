@@ -1096,7 +1096,7 @@ let _lastCompetitive = ngRules?.preset === 'competitive' ? ngRules : GAME_RULES_
 
 // The rules this game gets now (null: not recorded).
 function _ngEffectiveRules() {
-  if (!IS_BETA || soloMode) return null;
+  if (soloMode) return null;
   if (ngRules?.preset === 'competitive' && orderSlots.length !== 2) return GAME_RULES_DEFAULT;
   return ngRules;
 }
@@ -1126,7 +1126,7 @@ function _saveRulesPref() {
 
 function _renderRules() {
   if (!document.getElementById('ngRules')) return;
-  setVisible('ngRules', IS_BETA && !soloMode);
+  setVisible('ngRules', !soloMode);
   const two = orderSlots.length === 2;
   document.getElementById('rulesSummary').innerHTML = gameRulesSummaryHTML(_ngEffectiveRules());
   document.getElementById('rulesBody').innerHTML = gameRulesFieldHTML(ngRules, { two, fn: 'ngRules',

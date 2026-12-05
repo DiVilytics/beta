@@ -469,7 +469,7 @@ function _tnOptionsHTML() {
   const copies = Object.values(tournamentPoolCopies(tnTour.villain_pool));
   const extra = copies.reduce((sum, c) => sum + c - 1, 0);
   const pool = opt('Draw pool', [tn(copies.length, '{n} villain', '{n} villains'), extra ? tn(extra, '{n} extra copy', '{n} extra copies') : null].filter(Boolean).join(' | '));
-  const rules = IS_BETA ? opt('Game rules', _esc(gameRulesText(tnTour.rules))) : '';
+  const rules = opt('Game rules', _esc(gameRulesText(tnTour.rules)));
   const row = n => tournamentPointsRow(tnTour, n).map(fmtTournamentPoints).join(' ');
   const scoring = () => {
     if (tnTour.scoring !== 'custom') return opt('Scoring', `${TOURNAMENT_SCORINGS[tnTour.scoring] ? name(TOURNAMENT_SCORINGS, tnTour.scoring) : _esc(tnTour.scoring)} (${row(tnTour.table_size)})`);
@@ -596,8 +596,7 @@ function tnToggleOptions() {
 // in bold; section opens it at that option's.
 async function tnHelp(section) {
   const help = await loadTournamentHelp();
-  // The game rules' section: the beta's (the release has no such option yet).
-  document.getElementById('tnHelpBody').innerHTML = Object.entries(help).filter(([id]) => IS_BETA || id !== 'rules').map(([id, { title, paras }]) => `
+  document.getElementById('tnHelpBody').innerHTML = Object.entries(help).map(([id, { title, paras }]) => `
     <section class="tn-help-section" id="tnHelp-${id}">
       <h4>${_esc(title)}</h4>
       ${paras.map(p => `<p>${_esc(p).replace(/^[^:.;,]{1,24}:/, '<strong>$&</strong>')}</p>`).join('')}

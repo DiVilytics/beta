@@ -278,7 +278,7 @@ function _updateAuthUI() {
   _updateThemeIcons();
 }
 
-// ── NOTIFICATIONS (beta) ─────────────────────────────────────────────────────
+// ── NOTIFICATIONS ─────────────────────────────────────────────────────
 // Your open invitations to games you played (pending players, PLAYERS_SPEC.md)
 // and to tournament names (an organizer's):
 // their count beside the nav's avatar (to notifications.html), and a
@@ -286,7 +286,7 @@ function _updateAuthUI() {
 // page once signed in (refreshNotificationCount: again after an answer).
 let _notifCount = 0;
 async function refreshNotificationCount() {
-  if (!IS_BETA || !_currentUser) _notifCount = 0;
+  if (!_currentUser) _notifCount = 0;
   else {
     // Games you were named in, and tournament names you were invited to.
     const [games, tours] = await Promise.all([
@@ -300,12 +300,12 @@ async function refreshNotificationCount() {
 function _paintNotifCount() {
   const el = document.getElementById('navAuth');
   el?.querySelector('.nav-notif')?.remove();
-  if (el && IS_BETA && _currentUser && _notifCount) {
+  if (el && _currentUser && _notifCount) {
     const label = _esc(tn(_notifCount, '{n} notification', '{n} notifications'));
     el.insertAdjacentHTML('beforeend', `<a class="nav-notif" href="notifications.html" title="${label}" aria-label="${label}">${_notifCount > 9 ? '9+' : _notifCount}</a>`);
   }
   const row = document.getElementById('settingsNotif');
-  if (row) row.innerHTML = IS_BETA && _currentUser
+  if (row) row.innerHTML = _currentUser
     ? `<a class="settings-account settings-notif" href="notifications.html"><span class="settings-notif-ico" aria-hidden="true">🔔</span><span class="settings-nick">${t('Notifications')}</span>${_notifCount ? `<span class="badge visible">${_notifCount}</span>` : ''}<span class="settings-go">›</span></a>`
     : '';
 }

@@ -1,4 +1,4 @@
-// ── NOTIFICATIONS PAGE (beta) ────────────────────────────────────────────────
+// ── NOTIFICATIONS PAGE ────────────────────────────────────────────────
 // Your open invitations, newest first: tournament names an organizer invited
 // you to, on top (Accept: the name is yours; Decline: not invited to it
 // again); and games (pending players, PLAYERS_SPEC.md):
