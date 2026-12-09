@@ -43,7 +43,7 @@
             { "term": "Move a Hero", "text": "Move one Hero to an adjacent location, never into or out of a locked location." },
             { "term": "Vanquish", "text": "Defeat one Hero using one or more Allies that are already at the same location, whose Strengths added together are equal to or higher than the Hero's. You choose which Allies to use: the ones you use go to your Villain discard pile, the Hero goes to your Fate discard pile, and any Allies you don't use stay where they are." },
             { "term": "Fate", "text": "Choose an opponent and reveal the top two cards of their Fate deck. Play one of them against that opponent, deciding how its Ability is used, and discard the other face up to their Fate discard pile. A Hero goes to the top of any unlocked location in their Realm, covering that location's top actions." },
-            { "term": "Fate Token", "text": "Only in a game of five or six players: when you're targeted by a Fate action, take the Fate Token from the last player who was targeted. While you have it, nobody can target you with a Fate action." },
+            { "term": "Fate Token", "text": "With four or more players, when you're targeted by a Fate action, take the Fate Token from the last player who was targeted. While you have it, nobody can target you with a Fate action." },
             { "term": "Discard Cards", "text": "Discard as many cards from your hand as you like, face up to your Villain discard pile. You don't draw right away: you draw back up to four at the end of your turn." }
           ]
         },
@@ -93,7 +93,7 @@
             { "term": "Villain Mover", "text": "Your Villain Mover starts on your Villain's portrait, not on a location, so on your first turn you can move to any of your four locations." },
             { "term": "Decks", "text": "Both decks go to the left of your Realm: the Fate deck above the Villain deck, each with room for its discard pile." },
             { "term": "No locked locations", "text": "There are no Lock Tokens: every location is open from the start." },
-            { "term": "No Fate Token", "text": "Introduction to Evil is for 2 to 4 players, so the Fate Token is never used: any opponent can always be targeted by a Fate action." },
+            { "term": "No Fate Token", "text": "Introduction to Evil has no Fate Token among its components: any opponent can always be targeted by a Fate action, even with four players." },
             { "term": "Other versions", "text": "The rulebook notes that the other versions of Disney Villainous use a slightly different setup (in the base game: starting Power by turn order, and Lock Tokens). The players decide which setup to use." }
           ]
         },

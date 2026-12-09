@@ -105,7 +105,7 @@
             },
             {
               "term": "Segnalino Fato",
-              "text": "Solo in una partita a cinque o sei giocatori: quando sei il bersaglio di un'azione Fato prendi il Segnalino Fato dall'ultimo giocatore che è stato bersagliato. Finché lo hai tu, nessuno può bersagliarti con un'azione Fato."
+              "text": "In quattro o più giocatori, quando sei il bersaglio di un'azione Fato prendi il Segnalino Fato dall'ultimo giocatore che è stato bersagliato. Finché lo hai tu, nessuno può bersagliarti con un'azione Fato."
             },
             {
               "term": "Scartare Carte",
@@ -224,7 +224,7 @@
             },
             {
               "term": "Nessun Segnalino Fato",
-              "text": "Introduction to Evil è per 2-4 giocatori, quindi il Segnalino Fato non si usa mai: qualsiasi avversario può sempre essere bersaglio di un'azione Fato."
+              "text": "Introduction to Evil non ha il Segnalino Fato tra i suoi componenti: qualsiasi avversario può sempre essere bersaglio di un'azione Fato, anche in quattro giocatori."
             },
             {
               "term": "Altre versioni",
