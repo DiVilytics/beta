@@ -151,7 +151,7 @@ function _menuHTML() {
         </a>`).join('')}
     </div>
     ${faqData.errata
-      ? `<p class="faq-credit">${t('General and villains: from {title} by {author} (version {version}), an unofficial compilation from designer statements, updated cards, the community wiki and community consensus. Every card is shown with its full text; its labels say whether it was clarified, updated or reworded.', { title: `<em>${_esc(faqData.errata.title)}</em>`, author: _esc(faqData.errata.author), version: _esc(faqData.errata.version) })}</p>`
+      ? `<p class="faq-credit">${t('General and villains: from {title} by {author} (version {version}), an unofficial compilation from designer statements, updated cards, the community wiki and community consensus. Every card is shown with its full text; its labels say whether it was clarified, updated or reworded. The document doesn\'t name a source card by card: a card updated in a later printing says so.', { title: `<a href="${_esc(faqData.errata.url)}" target="_blank" rel="noopener"><em>${_esc(faqData.errata.title)}</em></a>`, author: _esc(faqData.errata.author), version: _esc(faqData.errata.version) })}</p>`
       : `<p class="faq-credit">${t('Translated from the F.A.Q. by {link} (version 6.1, October 2026). Each entry names its source: the rulebook, the card text, the Villain Guide, a designer or a playtester.', { link: '<a href="https://www.instagram.com/villainousitalia/" target="_blank" rel="noopener">Villainous Italia</a>' })}</p>`}`;
 }
 

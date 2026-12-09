@@ -277,7 +277,8 @@ async function loadFaq() {
   if (!_faq) {
     _faq = await _fetchJsonLocalized(DATA_FAQ_URL, 2);
     if (LANG === 'en') {
-      try { Object.assign(_faq, _errataFaq(await _fetchJson(DATA_ERRATA_URL))); } catch (_) {}
+      try { Object.assign(_faq, _errataFaq(await _fetchJson(DATA_ERRATA_URL))); }
+      catch (err) { console.error('errata.json', err); }   // the translated F.A.Q. stays
     }
   }
   return _faq;
@@ -320,13 +321,18 @@ function _errataFaq(e) {
     for (const c of v.cards) {
       const meta = [typeof c.copies === 'number' && tn(c.copies, '{n} copy', '{n} copies'), c.cost !== '-' && `${t('Cost')} ${c.cost}`, c.type,
                     c.strength !== '-' && `${t('Strength')} ${c.strength}`].filter(Boolean).join(' · ');
-      items.push({ group: c.deck === 'fate' ? 'Fate deck' : 'Villain deck', term: c.name, text: c.text,
-                   marks: c.marks, meta, notes: c.notes || [], links: (c.notes || []).flatMap(linksFor), card: true });
+      // The document names no source card by card; ** and *** mean the card
+      // itself was updated in a later printing.
+      const updated = c.marks.includes('**') || c.marks.includes('***');
+      const group = c.deck ? `${c.deck[0].toUpperCase()}${c.deck.slice(1)} deck` : c.section || 'Special cards';
+      items.push({ group, term: c.name, text: c.text,
+                   marks: c.marks, meta, notes: c.notes || [], links: (c.notes || []).flatMap(linksFor), card: true,
+                   source: updated ? t('Updated card (later printing)') : undefined });
     }
     for (const n of v.villain_notes || []) items.push({ group: 'Notes', term: '', text: n, links: linksFor(n) });
     villains[name] = items;
   }
-  return { general, villains, errata: { title: e.title, author: e.author, version: e.version } };
+  return { general, villains, errata: { title: e.title, author: e.author, version: e.version, url: e.url } };
 }
 
 // Villain Guides from the game boxes: { villain: { objective?, sections: [{ title,

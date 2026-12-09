@@ -1,6 +1,7 @@
 {
  "title": "Disney Villainous: All Cards' Unofficial Errata and Clarifications",
  "author": "MetaCross",
+ "url": "https://boardgamegeek.com/filepage/245522/unofficial-disney-villainous-all-cards-errata-and",
  "version": "6.0",
  "symbols": {
   "*": "clarified",
@@ -1721,7 +1722,7 @@
    ],
    "cards": [
     {
-     "deck": null,
+     "deck": "other",
      "copies": 2,
      "name": "Wicket: Club",
      "marks": [
@@ -1734,7 +1735,7 @@
      "document_name": "WICKET: CLUB"
     },
     {
-     "deck": null,
+     "deck": "other",
      "copies": 2,
      "name": "Wicket: Diamond",
      "marks": [
@@ -1747,7 +1748,7 @@
      "document_name": "WICKET: DIAMOND"
     },
     {
-     "deck": null,
+     "deck": "other",
      "copies": 2,
      "name": "Wicket: Heart",
      "marks": [
@@ -1760,7 +1761,7 @@
      "document_name": "WICKET: HEART"
     },
     {
-     "deck": null,
+     "deck": "other",
      "copies": 2,
      "name": "Wicket: Spade",
      "marks": [
@@ -4916,6 +4917,7 @@
    "cards": [
     {
      "deck": null,
+     "section": "Special Tile",
      "copies": 1,
      "name": "Rapunzel",
      "marks": [
@@ -6034,6 +6036,7 @@
    "cards": [
     {
      "deck": null,
+     "section": "Special Tiles",
      "copies": 1,
      "name": "The Black Cauldron",
      "marks": [
@@ -6047,6 +6050,7 @@
     },
     {
      "deck": null,
+     "section": "Special Tiles",
      "copies": 1,
      "name": "The Power of the Black Cauldron",
      "marks": [
@@ -6834,6 +6838,7 @@
    "cards": [
     {
      "deck": null,
+     "section": "Special Tile",
      "copies": 1,
      "name": "Buzz Lightyear",
      "marks": [
@@ -6847,6 +6852,7 @@
     },
     {
      "deck": null,
+     "section": "Special Tile",
      "copies": 1,
      "name": "Demo Mode Buzz Lightyear",
      "marks": [],
@@ -7613,6 +7619,7 @@
    "cards": [
     {
      "deck": null,
+     "section": "Special Tiles",
      "copies": 1,
      "name": "Omnidroid v.X8",
      "marks": [
@@ -7626,6 +7633,7 @@
     },
     {
      "deck": null,
+     "section": "Special Tiles",
      "copies": 1,
      "name": "Omnidroid v.X9",
      "marks": [
@@ -7639,6 +7647,7 @@
     },
     {
      "deck": null,
+     "section": "Special Tiles",
      "copies": 1,
      "name": "Omnidroid v.10",
      "marks": [
@@ -7652,6 +7661,7 @@
     },
     {
      "deck": null,
+     "section": "Special Tiles",
      "copies": 1,
      "name": "Omnidroid v.10 (destroyed)",
      "marks": [
@@ -11003,7 +11013,7 @@
      "document_name": "YOU LOOK LIKE SEAFOOD"
     },
     {
-     "deck": "villain",
+     "deck": "maui",
      "copies": 1,
      "name": "Beetle Maui",
      "marks": [
@@ -11020,7 +11030,7 @@
      ]
     },
     {
-     "deck": "villain",
+     "deck": "maui",
      "copies": 1,
      "name": "Fish Maui",
      "marks": [
@@ -11033,7 +11043,7 @@
      "document_name": "FISH MAUI"
     },
     {
-     "deck": "villain",
+     "deck": "maui",
      "copies": 1,
      "name": "Heihei Maui",
      "marks": [
@@ -11046,7 +11056,7 @@
      "document_name": "HEIHEI MAUI"
     },
     {
-     "deck": "villain",
+     "deck": "maui",
      "copies": 1,
      "name": "Lizard Maui",
      "marks": [
@@ -11059,7 +11069,7 @@
      "document_name": "LIZARD MAUI"
     },
     {
-     "deck": "villain",
+     "deck": "maui",
      "copies": 1,
      "name": "Pig Maui",
      "marks": [
@@ -11072,7 +11082,7 @@
      "document_name": "PIG MAUI"
     },
     {
-     "deck": "villain",
+     "deck": "maui",
      "copies": 1,
      "name": "Reindeer Maui",
      "marks": [
@@ -11085,7 +11095,7 @@
      "document_name": "REINDEER MAUI"
     },
     {
-     "deck": "villain",
+     "deck": "maui",
      "copies": 1,
      "name": "Sea Star Maui",
      "marks": [
@@ -11098,7 +11108,7 @@
      "document_name": "SEA STAR MAUI"
     },
     {
-     "deck": "villain",
+     "deck": "maui",
      "copies": 1,
      "name": "Shark Head Maui",
      "marks": [
@@ -11111,7 +11121,7 @@
      "document_name": "SHARK HEAD MAUI"
     },
     {
-     "deck": "villain",
+     "deck": "maui",
      "copies": 1,
      "name": "Shark Maui",
      "marks": [
@@ -11124,7 +11134,7 @@
      "document_name": "SHARK MAUI"
     },
     {
-     "deck": "villain",
+     "deck": "maui",
      "copies": 1,
      "name": "Shark Tail Maui",
      "marks": [
