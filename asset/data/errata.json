@@ -11379,7 +11379,7 @@
     },
     {
      "deck": "villain",
-     "copies": 1,
+     "copies": 2,
      "name": "I Would Move Heaven and Earth",
      "marks": [
       "*"
@@ -11388,7 +11388,8 @@
      "text": "Perform a Vanquish action, then flip one Photo Card.\nYou cannot play I Would Move Heaven And Earth if you cannot perform a Vanquish action.",
      "strength": "-",
      "type": "Effect",
-     "document_name": "I WOULD MOVE HEAVEN AND EARTH"
+     "document_name": "I WOULD MOVE HEAVEN AND EARTH",
+     "document_copies": 1
     },
     {
      "deck": "villain",
@@ -12320,7 +12321,7 @@
     },
     {
      "deck": "fate",
-     "copies": 3,
+     "copies": 2,
      "name": "Hallowed Ground",
      "marks": [
       "*"
@@ -12329,7 +12330,8 @@
      "text": "Hallowed Ground does not attach to a Hero and must be played to any location, blocking actions like a Hero.\nHeroes at this location cannot be targeted by Vanquish actions and Witches at this location cannot be activated (this does not affect Allies).\nHallowed Ground cannot be moved using the Move an Item or Ally action.",
      "strength": "-",
      "type": "Item",
-     "document_name": "HALLOWED GROUND"
+     "document_name": "HALLOWED GROUND",
+     "document_copies": 3
     },
     {
      "deck": "fate",
