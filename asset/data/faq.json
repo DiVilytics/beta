@@ -63,15 +63,15 @@
           "title": "Key rules",
           "items": [
             { "term": "Locked locations", "text": "A location with a Lock Token is locked. Your Villain can't move there, and cards can't be played to it, moved to it or moved out of it. A card that was already there when the location got locked keeps its Ability." },
-            { "term": "Playing vs. moving", "text": "Playing a card means adding it to a Realm, from a hand or a deck; moving means taking a card already in the Realm to another location. An Ability that triggers when a card is played doesn't trigger when it's moved, and the other way around." },
-            { "term": "Revealing vs. looking", "text": "Revealed cards are shown to everyone; cards you look at, only you see. If you need to reveal or look at a card from an empty deck, first shuffle its discard pile to make a new deck." },
+            { "term": "Playing vs moving", "text": "Playing a card means adding it to a Realm, from a hand or a deck; moving means taking a card already in the Realm to another location. An Ability that triggers when a card is played doesn't trigger when it's moved, and the other way around." },
+            { "term": "Revealing vs looking", "text": "Revealed cards are shown to everyone; cards you look at, only you see. If you need to reveal or look at a card from an empty deck, first shuffle its discard pile to make a new deck." },
             { "term": "Finding a Hero", "text": "When a card tells you to find a Hero and play them, take them from wherever they are: first check the Realm (if they're there, pick them up and play them where the card says), then the Fate discard pile, then the Fate deck, which you then reshuffle." }
           ]
         },
         {
           "title": "Questions from the rulebook",
           "items": [
-            { "term": "Card vs. rules", "text": "When a card's Ability conflicts with the rules, the card wins." },
+            { "term": "Card vs rules", "text": "When a card's Ability conflicts with the rules, the card wins." },
             { "term": "Unplayable Fate cards", "text": "A Fate card that can't be played (such as an Item with no Hero to attach it to) is discarded, and you don't reveal another one. If neither revealed card can be played, both are discarded." },
             { "term": "Several Heroes at one location", "text": "You choose which one to defeat." },
             { "term": "Which Strength counts", "text": "Always the current one: the printed Strength plus or minus every Ability in effect in the Realm. A Hero printed at 5 who gets -1 Strength is a 4 for all purposes." },

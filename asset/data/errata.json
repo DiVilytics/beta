@@ -99,9 +99,7 @@
   {
    "title": "Card Types and Subtypes",
    "paragraphs": [
-    "There are 16 card types in the game, but most are unique to a specific Villain: Allies/Transformations, Items, Effects, Conditions, Heroes/Transformations, Curses, Ingredients, Titans, Princes, Relics, Guardians,",
-    "Omnidroids, Remotes, Prisoners, Cheats, Maui and Witches. Any Ability that references one of these card",
-    "types never applies to the others, except for Transformations and Transformations which are the exact same in everything but name to Allies and Heroes, respectively, so any reference to Allies also works for Transformations and any reference to Heroes also works for Transformations, note that references to Transformations do not refer to Transformations. And Witches, which count as Allies but only for other players’ Conditions.",
+    "There are 16 card types in the game, but most are unique to a specific Villain: Allies/Transformations, Items, Effects, Conditions, Heroes/Transformations, Curses, Ingredients, Titans, Princes, Relics, Guardians, Omnidroids, Remotes, Prisoners, Cheats, Maui and Witches. Any Ability that references one of these card types never applies to the others, except for Transformations and Transformations which are the exact same in everything but name to Allies and Heroes, respectively, so any reference to Allies also works for Transformations and any reference to Heroes also works for Transformations, note that references to Transformations do not refer to Transformations. And Witches, which count as Allies but only for other players’ Conditions.",
     "There are also several card subtypes, represented by their name in italics. Any card with that card subtype’s name in italics in its title is part of that subtype and any mention of that card subtype’s name in italics is a direct reference to that subtype. Note that in the official game card subtypes are not shown with italics."
    ],
    "subsections": []

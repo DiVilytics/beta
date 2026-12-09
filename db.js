@@ -296,7 +296,8 @@ async function loadFaq() {
 // or what comes after a line ending in a colon stays with the paragraph before
 // (up to twice that size);
 // an "Important:" paragraph is a pill of its own. Every pill after the first
-// keeps the rule's name with its position ("Fate decks (2/3)").
+// keeps the rule's name with its position, the first one too ("Fate decks (1/3)").
+// A rule with no name of its own takes its section's.
 const RULE_PILL = 500;
 function _rulePills(term, paras) {
   paras = paras.filter(p => p.trim());
@@ -311,10 +312,20 @@ function _rulePills(term, paras) {
     if (prev && !important && !prev.important && size + p.length <= (attached ? 2 * RULE_PILL : RULE_PILL)) prev.paras.push(p);
     else chunks.push({ important, paras: [p] });
   }
-  return chunks.map((c, i) => ({
-    term: c.important ? t('Important') : term && chunks.length > 1 && i ? `${term} (${i + 1}/${chunks.length})` : term,
+  const plain = chunks.filter(c => !c.important);
+  return chunks.map(c => ({
+    term: c.important ? t('Important') : plain.length > 1 ? `${term} (${plain.indexOf(c) + 1}/${plain.length})` : term,
     text: (c.important ? [c.paras[0].replace(/^Important:\s*/, ''), ...c.paras.slice(1)] : c.paras).join('\n'),
   }));
+}
+
+// "Getting vs. Gaining Strength" -> "Getting vs Gaining Strength".
+const _vs = s => s.replace(/\bvs\./g, 'vs');
+// A general note's title: its subject when it starts with one ("How To Use The
+// Life Potion: ..."), else Note.
+function _noteTitle(n) {
+  const m = n.match(/^([^:.]{3,60}):\s+(.+)$/s);
+  return m ? { term: m[1], text: m[2] } : { term: t('Note'), text: n };
 }
 
 function _errataFaq(e) {
@@ -322,14 +333,14 @@ function _errataFaq(e) {
   const linksFor = text => links.filter(l => l.text && text.includes(l.text));
   // Symbology is left out: each card shows its marks as labels (faq.js).
   const general = e.introduction.filter(sec => sec.title !== 'Symbology').map(sec => ({
-    title: sec.title,
+    title: _vs(sec.title),
     items: [
-      ..._rulePills('', sec.paragraphs),
-      ...sec.subsections.flatMap(sub => _rulePills(sub.title, sub.paragraphs)),
+      ..._rulePills(_vs(sec.title), sec.paragraphs),
+      ...sec.subsections.flatMap(sub => _rulePills(_vs(sub.title), sub.paragraphs)),
     ],
   }));
   const notes = [...(e.notes_important || []).map(n => ({ term: 'Important', text: n })),
-                 ...(e.general_notes || []).map(n => ({ term: '', text: n, links: linksFor(n) }))];
+                 ...(e.general_notes || []).map(n => ({ ..._noteTitle(n), links: linksFor(n) }))];
   if (notes.length) general.push({ title: 'Notes', items: notes });
   const villains = {};
   for (const [name, v] of Object.entries(e.villains)) {
@@ -338,7 +349,7 @@ function _errataFaq(e) {
       const [label, ...rest] = o.split(/(?<=Objective):\s*/);
       items.push({ group: 'Setup', term: label, text: rest.join(': ') || o });
     }
-    for (const n of v.notes) items.push({ group: 'Setup', term: '', text: n });
+    for (const n of v.notes) items.push({ group: 'Setup', term: t('Setup'), text: n });
     for (const m of v.mechanics)
       items.push(..._rulePills(m.name, m.text.split('\n')).map((p, i) => ({ ...p, group: m.section || 'Special rules', marks: i ? [] : m.marks })));
     for (const p of v.pages || [])
@@ -354,7 +365,7 @@ function _errataFaq(e) {
                    marks: c.marks, meta, notes: c.notes || [], links: (c.notes || []).flatMap(linksFor), card: true,
                    source: updated ? t('Updated card (later printing)') : undefined });
     }
-    for (const n of v.villain_notes || []) items.push({ group: 'Notes', term: '', text: n, links: linksFor(n) });
+    for (const n of v.villain_notes || []) items.push({ group: 'Notes', term: t('Note'), text: n, links: linksFor(n) });
     villains[name] = items;
   }
   return { general, villains, errata: { title: e.title, author: e.author, version: e.version, url: e.url } };
