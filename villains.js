@@ -845,7 +845,9 @@ async function renderFaqLink(charName) {
       <span class="home-section-icon">📜</span>
       <div class="home-section-text">
         <span class="home-section-name">${t('Rules F.A.Q.')}</span>
-        <span class="home-section-desc">${_esc(tn(rules.length, '{n} clarification for {villain}.', '{n} clarifications for {villain}.', { villain: villainName(base) }))}</span>
+        <span class="home-section-desc">${_esc(rules.some(it => it.card)
+          ? tn(rules.filter(it => it.card).length, 'Errata and clarifications: {n} card of {villain}.', 'Errata and clarifications: all {n} cards of {villain}.', { villain: villainName(base) })
+          : tn(rules.length, '{n} clarification for {villain}.', '{n} clarifications for {villain}.', { villain: villainName(base) }))}</span>
       </div>
     </a>`;
 }

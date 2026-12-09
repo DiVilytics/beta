@@ -1,5 +1,6 @@
-// F.A.Q. page: rules clarifications translated from the Villainous Italia F.A.Q.
-// (asset/data/faq.json), plus the official rulebooks summarized. faq.html shows
+// F.A.Q. page: rules clarifications, plus the official rulebooks summarized
+// (asset/data/faq.json). General and villains are the Villainous Italia F.A.Q.
+// in Italian, MetaCross's errata in English (errata.json, see loadFaq). faq.html shows
 // the topic menu, ?topic=<rulebook id> a rulebook (e.g. ?topic=rules),
 // ?topic=general the general rules and ?topic=<villain> one villain's entries.
 // The search box filters every entry across all topics; clearing it goes back
@@ -67,17 +68,36 @@ function _entryVillains(item) {
 // Every term must appear somewhere in the entry or its section's name, as shown
 // in the current language (so "bau bau" only finds Oogie Boogie in Italian).
 function _matches(item, section, terms) {
-  const hay = [item.term, _entryVillains(item), item.text, section].filter(Boolean).join(' ').toLowerCase();
+  const hay = [item.term, _entryVillains(item), item.text, item.meta, ...(item.notes || []), section]
+    .filter(Boolean).join(' ').toLowerCase();
   return terms.every(t => hay.includes(t));
 }
 
 // ── RENDER ────────────────────────────────────────────────────────────────────
 
+// The errata's card marks (errata.json, English only), each a small label.
+const ERRATA_MARKS = {
+  '*': 'Clarified', '**': 'Updated', '***': 'Updated and clarified', '+': 'Reworded',
+  '!': 'Differs in Introduction to Evil', '(?)': 'Unconfirmed: see the note',
+};
+
+// An entry's text: one line per paragraph (split by \n), a "- " line a bullet,
+// a "---" line the rule above a Fortune Ability.
+function _textHTML(text, re) {
+  return text.split('\n').map(p => p === '---' ? '<hr class="faq-rule">'
+    : `<span class="faq-para${p.startsWith('- ') ? ' faq-bullet' : ''}">${_hl(p.replace(/^- /, ''), re)}</span>`).join('');
+}
+
 function _entryHTML(item, re, solo = false) {
+  const marks = (item.marks || []).filter(m => ERRATA_MARKS[m]);
+  const head = item.term || item.villain || marks.length;
   return `
     <div class="home-faq-item faq-item${solo ? ' faq-solo' : ''}">
-      <strong>${_hl(item.term, re)}${item.villain ? `<span class="faq-vil"> | ${_hl(_entryVillains(item), re)}</span>` : ''}</strong>
-      <span>${_hl(item.text, re)}</span>
+      ${head ? `<strong>${_hl(item.term || '', re)}${item.villain ? `<span class="faq-vil"> | ${_hl(_entryVillains(item), re)}</span>` : ''}${marks.map(m => ` <span class="faq-mark" title="${_esc(m)}">${_esc(t(ERRATA_MARKS[m]))}</span>`).join('')}</strong>` : ''}
+      ${item.meta ? `<span class="faq-meta">${_hl(item.meta, re)}</span>` : ''}
+      <span class="faq-text">${_textHTML(item.text, re)}</span>
+      ${(item.notes || []).map(n => `<span class="faq-note">${_hl(t('Note: {note}', { note: n }), re)}</span>`).join('')}
+      ${(item.links || []).length ? `<span class="faq-src">${item.links.map(l => `<a href="${_esc(l.url)}" target="_blank" rel="noopener">${_esc(l.text.replace(/[.,;:]$/, ''))} ↗</a>`).join(' · ')}</span>` : ''}
       ${item.source ? `<span class="faq-src">${_esc(t('Source: {source}', { source: item.source }))}</span>` : ''}
     </div>`;
 }
@@ -114,7 +134,9 @@ function _menuHTML() {
       <span class="home-section-icon">⚖️</span>
       <div class="home-section-text">
         <span class="home-section-name">${t('General')}</span>
-        <span class="home-section-desc">${t('Core rules and cards that work the same way across villains ({n} entries)', { n: generalCount })}</span>
+        <span class="home-section-desc">${faqData.errata
+          ? t('Card wording, Strength, actions, game variants, notes and version history ({n} entries)', { n: generalCount })
+          : t('Core rules and cards that work the same way across villains ({n} entries)', { n: generalCount })}</span>
       </div>
     </a>
     <h2 class="home-faq-title">${t('Villains')}</h2>
@@ -123,10 +145,14 @@ function _menuHTML() {
         <a class="char-roster-item" href="${_faqHref(v)}">
           <img class="char-roster-portrait" src="${charImgSrc(v)}" alt="" onerror="this.src='asset/players/default.svg'">
           <div class="char-roster-name">${villainNameInline(v)}</div>
-          <div class="faq-roster-sub">${tn(faqData.villains[v].length, '{n} entry', '{n} entries')}</div>
+          <div class="faq-roster-sub">${faqData.errata
+            ? tn(faqData.villains[v].filter(it => it.card).length, '{n} card', '{n} cards')
+            : tn(faqData.villains[v].length, '{n} entry', '{n} entries')}</div>
         </a>`).join('')}
     </div>
-    <p class="faq-credit">${t('Translated from the F.A.Q. by {link} (version 6.1, October 2026). Each entry names its source: the rulebook, the card text, the Villain Guide, a designer or a playtester.', { link: '<a href="https://www.instagram.com/villainousitalia/" target="_blank" rel="noopener">Villainous Italia</a>' })}</p>`;
+    ${faqData.errata
+      ? `<p class="faq-credit">${t('General and villains: from {title} by {author} (version {version}), an unofficial compilation from designer statements, updated cards, the community wiki and community consensus. Every card is shown with its full text; its labels say whether it was clarified, updated or reworded.', { title: `<em>${_esc(faqData.errata.title)}</em>`, author: _esc(faqData.errata.author), version: _esc(faqData.errata.version) })}</p>`
+      : `<p class="faq-credit">${t('Translated from the F.A.Q. by {link} (version 6.1, October 2026). Each entry names its source: the rulebook, the card text, the Villain Guide, a designer or a playtester.', { link: '<a href="https://www.instagram.com/villainousitalia/" target="_blank" rel="noopener">Villainous Italia</a>' })}</p>`}`;
 }
 
 // A topic's ← link: back to the page you came from (the topic menu, a
@@ -195,7 +221,19 @@ function _villainHTML(v) {
         <a class="pf-since pf-since-link" href="villains.html?vil=${encodeURIComponent(v)}">${t('View stats')}</a>
       </span>
     </div>
-    ${_listHTML(faqData.villains[v], null)}`;
+    ${_villainEntriesHTML(faqData.villains[v])}`;
+}
+
+// A villain's entries; the errata's come in groups (Setup, its special rules,
+// Villain deck, Fate deck, Notes), each under its heading.
+function _villainEntriesHTML(items) {
+  if (!items.some(it => it.group)) return _listHTML(items, null);
+  const groups = [];
+  for (const it of items) {
+    if (!groups.length || groups.at(-1).title !== it.group) groups.push({ title: it.group, items: [] });
+    groups.at(-1).items.push(it);
+  }
+  return _groupsHTML(groups.map(g => ({ ...g, title: t(g.title) })));
 }
 
 function _resultsHTML(q) {

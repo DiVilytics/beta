@@ -30,6 +30,9 @@ const LIVE_GAME_MAX_AGE_MS = 48 * 60 * 60 * 1000;   // 48h: a paused game since 
 // ── STATIC DATA ──────────────────────────────────────────────────────────────
 const DATA_OBJECTIVES_URL    = 'asset/data/objectives.json';
 const DATA_FAQ_URL           = 'asset/data/faq.json';
+// English F.A.Q.: MetaCross's All Cards' Unofficial Errata and Clarifications,
+// generated from its PDF by parse_errata.py (DiVilytics-Sync). Never edit by hand.
+const DATA_ERRATA_URL        = 'asset/data/errata.json';
 const DATA_TOURNAMENT_HELP_URL = 'asset/data/tournament-help.json';   // Tournament options (the ⓘ sheet)
 // What's new: the beta keeps its own (changelog.beta.json, .beta.it.json), the
 // release's written on main and the beta's on solo, so merges never meet.

@@ -271,9 +271,62 @@ async function loadTournamentHelp() {
   return _tnHelp;
 }
 
+// In English, general and villains come from MetaCross's errata instead
+// (errata.json, _errataFaq), and errata holds its title, author and version.
 async function loadFaq() {
-  if (!_faq) _faq = await _fetchJsonLocalized(DATA_FAQ_URL, 2);
+  if (!_faq) {
+    _faq = await _fetchJsonLocalized(DATA_FAQ_URL, 2);
+    if (LANG === 'en') {
+      try { Object.assign(_faq, _errataFaq(await _fetchJson(DATA_ERRATA_URL))); } catch (_) {}
+    }
+  }
   return _faq;
+}
+
+// errata.json as F.A.Q. topics. General: the introduction's sections, then the
+// Notes not tied to a card and the version history. A villain: the setup
+// (objectives, notes), its special mechanics, Recipe Pages and the like, then
+// every card of the Villain and Fate decks, then the notes about the villain.
+// A card item adds marks (the document's *, **, ***, +, !, (?)), meta (deck
+// line: copies, cost, type, strength), notes and links; items carry `group`
+// (their heading on the villain's page). Paragraphs are split by \n.
+function _errataFaq(e) {
+  const links = e.links || [];
+  const linksFor = text => links.filter(l => l.text && text.includes(l.text));
+  const general = e.introduction.map(sec => ({
+    title: sec.title,
+    items: [
+      ...(sec.paragraphs.length ? [{ term: '', text: sec.paragraphs.join('\n') }] : []),
+      ...sec.subsections.map(sub => ({ term: sub.title, text: sub.paragraphs.join('\n') })),
+    ],
+  }));
+  const notes = [...(e.notes_important || []).map(n => ({ term: 'Important', text: n })),
+                 ...(e.general_notes || []).map(n => ({ term: '', text: n, links: linksFor(n) }))];
+  if (notes.length) general.push({ title: 'Notes', items: notes });
+  if (e.versions?.length) general.push({
+    title: 'Version history',
+    items: [...e.versions].reverse().map(v => ({ term: `Version ${v.version}`, text: v.changes.map(c => `- ${c}`).join('\n') })),
+  });
+  const villains = {};
+  for (const [name, v] of Object.entries(e.villains)) {
+    const items = [];
+    for (const o of v.objectives) {
+      const [label, ...rest] = o.split(/(?<=Objective):\s*/);
+      items.push({ group: 'Setup', term: label, text: rest.join(': ') || o });
+    }
+    for (const n of v.notes) items.push({ group: 'Setup', term: '', text: n });
+    for (const m of v.mechanics) items.push({ group: m.section || 'Special rules', term: m.name, text: m.text, marks: m.marks });
+    for (const p of v.pages || []) items.push({ group: p.section || 'Pages', term: `${p.number}. ${p.name}`, text: p.text, marks: p.marks });
+    for (const c of v.cards) {
+      const meta = [typeof c.copies === 'number' && tn(c.copies, '{n} copy', '{n} copies'), c.cost !== '-' && `${t('Cost')} ${c.cost}`, c.type,
+                    c.strength !== '-' && `${t('Strength')} ${c.strength}`].filter(Boolean).join(' · ');
+      items.push({ group: c.deck === 'fate' ? 'Fate deck' : 'Villain deck', term: c.name, text: c.text,
+                   marks: c.marks, meta, notes: c.notes || [], links: (c.notes || []).flatMap(linksFor), card: true });
+    }
+    for (const n of v.villain_notes || []) items.push({ group: 'Notes', term: '', text: n, links: linksFor(n) });
+    villains[name] = items;
+  }
+  return { general, villains, errata: { title: e.title, author: e.author, version: e.version } };
 }
 
 // Villain Guides from the game boxes: { villain: { objective?, sections: [{ title,

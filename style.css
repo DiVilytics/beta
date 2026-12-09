@@ -3317,6 +3317,17 @@ html:not([data-beta]) .beta-only, html[data-beta] .release-only { display: none 
 .faq-title-link { color: inherit; text-decoration: none; }
 .faq-credit { margin-top: 32px; font-size: calc(12px * var(--ts)); color: var(--muted); line-height: 1.5; }
 .faq-credit a { color: var(--accent); text-decoration: none; }
+/* An entry's paragraphs (split by \n), "- " lines as bullets; the errata's
+   card labels (Clarified, Updated…), deck line, notes and the Fortune rule. */
+.faq-text { display: flex; flex-direction: column; gap: 6px; }
+.faq-para { display: block; }
+.faq-bullet { position: relative; padding-left: 12px; }
+.faq-bullet::before { content: '•'; position: absolute; left: 0; color: var(--dim); }
+.faq-rule { width: 100%; margin: 2px 0; border: 0; border-top: 1px dashed var(--border); }
+.faq-mark { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 999px; background: var(--accent-d); color: var(--accent); font-size: calc(10px * var(--ts)); font-weight: 600; vertical-align: 1px; }
+.faq-meta { font-size: calc(11px * var(--ts)); color: var(--dim); }
+.faq-note { margin-top: 2px; font-size: calc(11.5px * var(--ts)); color: var(--muted); font-style: italic; }
+.faq-src a { color: var(--accent); text-decoration: none; }
 
 /* ── TUTORIAL PAGE ───────────────────────────────────────────────── */
 /* Reuses the home page's steps / FAQ cards; only the inline links are its own. */
