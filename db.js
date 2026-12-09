@@ -320,7 +320,8 @@ function _rulePills(term, paras) {
 function _errataFaq(e) {
   const links = e.links || [];
   const linksFor = text => links.filter(l => l.text && text.includes(l.text));
-  const general = e.introduction.map(sec => ({
+  // Symbology is left out: each card shows its marks as labels (faq.js).
+  const general = e.introduction.filter(sec => sec.title !== 'Symbology').map(sec => ({
     title: sec.title,
     items: [
       ..._rulePills('', sec.paragraphs),

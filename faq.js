@@ -80,6 +80,15 @@ const ERRATA_MARKS = {
   '*': 'Clarified', '**': 'Updated', '***': 'Updated and clarified', '+': 'Reworded',
   '!': 'Differs in Introduction to Evil', '(?)': 'Unconfirmed: see the note',
 };
+// The document's Symbology, as each label's tooltip (General no longer lists it).
+const ERRATA_MARK_TIPS = {
+  '*': 'The card has some clarifications or errata.',
+  '**': 'The card has been updated.',
+  '***': 'The card has been updated and has some clarifications or errata.',
+  '+': "The card's text has been edited to fit the wording of other cards, with no clarifications.",
+  '!': 'This Introduction to Evil card differs from its The Worst Takes It All counterpart.',
+  '(?)': 'The clarifications are unconfirmed or there are relevant notes.',
+};
 
 // An entry's text: one line per paragraph (split by \n), a "- " line a bullet,
 // a "---" line the rule above a Fortune Ability.
@@ -93,7 +102,7 @@ function _entryHTML(item, re, solo = false) {
   const head = item.term || item.villain || marks.length;
   return `
     <div class="home-faq-item faq-item${solo ? ' faq-solo' : ''}">
-      ${head ? `<strong>${_hl(item.term || '', re)}${item.villain ? `<span class="faq-vil"> | ${_hl(_entryVillains(item), re)}</span>` : ''}${marks.map(m => ` <span class="faq-mark" title="${_esc(m)}">${_esc(t(ERRATA_MARKS[m]))}</span>`).join('')}</strong>` : ''}
+      ${head ? `<strong>${_hl(item.term || '', re)}${item.villain ? `<span class="faq-vil"> | ${_hl(_entryVillains(item), re)}</span>` : ''}${marks.map(m => ` <span class="faq-mark" title="${_esc(`${m} ${t(ERRATA_MARK_TIPS[m])}`)}">${_esc(t(ERRATA_MARKS[m]))}</span>`).join('')}</strong>` : ''}
       ${item.meta ? `<span class="faq-meta">${_hl(item.meta, re)}</span>` : ''}
       <span class="faq-text">${_textHTML(item.text, re)}</span>
       ${(item.notes || []).map(n => `<span class="faq-note">${_hl(t('Note: {note}', { note: n }), re)}</span>`).join('')}
