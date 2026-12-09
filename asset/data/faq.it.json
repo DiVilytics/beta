@@ -362,11 +362,11 @@
         },
         {
           "term": "Eroi con Forza 0",
-          "text": "Quando sconfiggi con uno Scontro un Eroe con Forza 0, puoi comunque impiegare degli Alleati, se lo desideri. In quel caso, gli Alleati non vengono scartati dopo l'azione Scontro."
+          "text": "Un Eroe con Forza 0 può essere sconfitto con un'azione Scontro senza necessariamente impiegare Alleati. Se lo si desidera, però, si possono comunque impiegare degli Alleati. In quel caso, gli Alleati non vengono scartati dopo l'azione Scontro."
         },
         {
           "term": "Luoghi bloccati",
-          "text": "Non si possono assegnare Oggetti ad Eroi o Alleati in luoghi bloccati. Non si possono attivare Oggetti in luoghi bloccati."
+          "text": "Oggetti, Alleati ed Eroi non possono essere giocati né mossi in luoghi bloccati. Non si possono assegnare Oggetti ad Eroi o Alleati in luoghi bloccati. Non si possono attivare Oggetti in luoghi bloccati."
         },
         {
           "term": "Niente sotto lo zero",
@@ -374,7 +374,7 @@
         },
         {
           "term": "Trovare una carta",
-          "text": "L'ordine di ricerca per trovare un Eroe vale per qualsiasi carta che si debba TROVARE: prima nel Reame, poi nella relativa pila degli scarti, poi nel relativo mazzo."
+          "text": "Quando una carta istruisce di TROVARE un'altra carta bisogna nell'ordine cercare prima nel Reame, poi nella relativa pila degli scarti, poi nel relativo mazzo."
         },
         {
           "term": "Mostrare le carte recuperate",
@@ -393,7 +393,7 @@
     },
     {
       "title": "Carte che fanno perdere valuta",
-      "intro": "Le carte dell'era Prospero Hall sono da considerarsi con i seguenti effetti per specifica di Stephanie Straw, designer. Le carte dell'era Ravensburger sono da considerarsi con i seguenti effetti, causa mancanza di specifiche da parte di Mike Mulvihill, designer.",
+      "intro": "Le seguenti carte dell'era Prospero Hall sono da considerarsi con i seguenti effetti per specifica di Stephanie Straw, designer. Le seguenti carte dell'era Ravensburger sono da considerarsi con i seguenti effetti, causa mancanza di specifiche da parte di Mike Mulvihill, designer.",
       "items": [
         {
           "term": "Spiriti ombra",
@@ -1021,7 +1021,7 @@
       },
       {
         "term": "Lavoro di squadra",
-        "text": "Va scartato prima di guardare le sei carte in cima al mazzo. Se l'altra carta Fato rivelata non può essere giocata, Lavoro di Squadra può comunque essere giocata. Se vengono rivelate due copie di Lavoro di Squadra, il loro effetto si annulla a vicenda e dovrà esserne giocata una copia sola. Se c'è bisogno di rimescolare gli scarti del mazzo per rivelare sei carte, Lavoro di Squadra NON viene rimescolata insieme agli scarti, perché il suo effetto non ha ancora finito di risolversi.",
+        "text": "Va scartato prima di guardare le sei carte in cima al mazzo. Nel caso in cui vengano rivelate due copie di Lavoro di Squadra il loro effetto si annulla a vicenda e dovrà esserne giocata una copia sola. Se l'altra carta Fato rivelata non può essere giocata, Lavoro di Squadra può comunque essere giocata. Se vengono rivelate due copie di Lavoro di Squadra, il loro effetto si annulla a vicenda e dovrà esserne giocata una copia sola. Se c'è bisogno di rimescolare gli scarti del mazzo per rivelare sei carte, Lavoro di Squadra NON viene rimescolata insieme agli scarti, perché il suo effetto non ha ancora finito di risolversi.",
         "source": "Regolamento di gioco + presumibili specifiche di playtester"
       }
     ],
