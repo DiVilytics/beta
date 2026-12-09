@@ -135,7 +135,7 @@ function _menuHTML() {
       <div class="home-section-text">
         <span class="home-section-name">${t('General')}</span>
         <span class="home-section-desc">${faqData.errata
-          ? t('Card wording, Strength, actions, game variants, notes and version history ({n} entries)', { n: generalCount })
+          ? t('Card wording, Strength, actions, game variants and notes ({n} entries)', { n: generalCount })
           : t('Core rules and cards that work the same way across villains ({n} entries)', { n: generalCount })}</span>
       </div>
     </a>
