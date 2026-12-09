@@ -60,7 +60,7 @@
             },
             {
               "term": "Azioni coperte",
-              "text": "Un'azione coperta da una carta Fato non può essere svolta finché quella carta non viene mossa o sconfitta. Se durante il tuo turno un'azione nel tuo Luogo viene scoperta, puoi svolgerla subito; se viene coperta prima che tu l'abbia usata, la perdi."
+              "text": "Un'azione coperta da una carta Fato non può essere svolta finché quella carta non viene mossa o scartata. Se durante il tuo turno un'azione nel Luogo del tuo Cattivo viene scoperta, puoi svolgerla subito, purché il tuo Cattivo sia ancora lì; se viene coperta prima che tu l'abbia usata, non puoi svolgerla."
             },
             {
               "term": "Dove valgono le azioni",
@@ -97,15 +97,15 @@
             },
             {
               "term": "Scontro",
-              "text": "Sconfiggi un Eroe usando Alleati che si trovano già nel suo stesso Luogo, con una Forza totale pari o superiore a quella dell'Eroe. Usa solo gli Alleati necessari: vanno nella pila degli scarti del Mazzo Cattivo, l'Eroe in quella del Mazzo Fato, e gli altri Alleati restano dove sono."
+              "text": "Sconfiggi un Eroe usando uno o più Alleati che si trovano già nel suo stesso Luogo, la cui Forza sommata sia pari o superiore a quella dell'Eroe. Scegli tu quali Alleati usare: quelli usati vanno nella pila degli scarti del Mazzo Cattivo, l'Eroe in quella del Mazzo Fato, e gli Alleati non usati restano dove sono."
             },
             {
               "term": "Fato",
-              "text": "Scegli un avversario e rivela le prime due carte del suo Mazzo Fato. Giocane una contro di lui, come preferisci, e scarta l'altra nella pila degli scarti del suo Mazzo Fato. Un Eroe va nella parte alta di un qualsiasi Luogo non bloccato del suo Reame."
+              "text": "Scegli un avversario e rivela le prime due carte del suo Mazzo Fato. Giocane una contro di lui, decidendo tu come usarne l'Abilità, e scarta l'altra scoperta nella pila degli scarti del suo Mazzo Fato. Un Eroe va nella parte alta di un qualsiasi Luogo non bloccato del suo Reame, coprendo le azioni in alto di quel Luogo."
             },
             {
               "term": "Segnalino Fato",
-              "text": "In quattro o più giocatori, quando sei il bersaglio di un'azione Fato prendi il Segnalino Fato dall'ultimo giocatore che è stato bersagliato. Finché lo hai tu, nessuno può bersagliarti."
+              "text": "Solo in una partita a cinque o sei giocatori: quando sei il bersaglio di un'azione Fato prendi il Segnalino Fato dall'ultimo giocatore che è stato bersagliato. Finché lo hai tu, nessuno può bersagliarti con un'azione Fato."
             },
             {
               "term": "Scartare Carte",
@@ -134,7 +134,7 @@
             },
             {
               "term": "Condizioni",
-              "text": "Si giocano durante il turno di un avversario, appena si verifica il requisito scritto sulla carta, senza un'azione Giocare una Carta. Fai quello che dice e scartala. Non peschi una carta al suo posto fino alla fine del tuo turno, e il turno dell'avversario continua."
+              "text": "Si giocano solo durante il turno di un avversario, senza un'azione Giocare una Carta: appena si verifica il requisito scritto sulla carta, puoi giocarla, fare quello che dice e scartarla. Non peschi una carta al suo posto fino alla fine del tuo turno, e il turno dell'avversario continua."
             },
             {
               "term": "Abilità attivate",
@@ -223,8 +223,12 @@
               "text": "Non ci sono Segnalini Lucchetto: tutti i Luoghi sono disponibili fin dall'inizio."
             },
             {
+              "term": "Nessun Segnalino Fato",
+              "text": "Introduction to Evil è per 2-4 giocatori, quindi il Segnalino Fato non si usa mai: qualsiasi avversario può sempre essere bersaglio di un'azione Fato."
+            },
+            {
               "term": "Altre versioni",
-              "text": "Il regolamento ricorda che le altre versioni di Disney Villainous aggiungono una piccola variante nella preparazione (Potere iniziale diverso secondo l'ordine di turno, Luoghi bloccati). Sono i giocatori a decidere quale usare."
+              "text": "Il regolamento ricorda che le altre versioni di Disney Villainous usano una preparazione leggermente diversa (nel gioco base: Potere iniziale secondo l'ordine di turno, e Segnalini Lucchetto). Sono i giocatori a decidere quale preparazione usare."
             }
           ]
         },
@@ -246,7 +250,7 @@
           "items": [
             {
               "term": "Completare l'Obiettivo",
-              "text": "Appena un giocatore completa l'intero Obiettivo, come descritto nella sua Guida al Cattivo, la partita termina e quel giocatore vince. Non importa dove si trovi la sua Pedina Cattivo né quali Eroi ci siano nel suo Reame. Nessuno dei quattro Obiettivi aspetta l'inizio del turno."
+              "text": "Appena un giocatore completa l'intero Obiettivo, come descritto nella sua Guida al Cattivo, la partita termina e quel giocatore vince. Non importa dove si trovi la sua Pedina Cattivo né quali Eroi ci siano nel suo Reame. A differenza di alcuni Obiettivi del gioco base, nessuno dei quattro si verifica solo all'inizio del turno."
             }
           ]
         },
@@ -266,12 +270,20 @@
               "text": "Le Abilità delle carte che ti fanno sconfiggere o rimuovere un Eroe non richiedono un'azione Scontro e non ti fanno scartare Alleati."
             },
             {
+              "term": "Cosa è nel tuo Reame",
+              "text": "Sono nel tuo Reame solo le carte nei Luoghi della tua Plancia. Le carte in mano, nei mazzi e nelle pile degli scarti non lo sono."
+            },
+            {
               "term": "Trovare una carta",
               "text": "Quando una carta ti dice di trovare una carta specifica, segui prima le istruzioni della carta. Altrimenti cerca in quest'ordine: tra le carte in gioco, nella pila degli scarti, poi nel mazzo (Cattivo o Fato), che va rimescolato dopo averci cercato."
             },
             {
               "term": "Oggetti assegnati",
               "text": "Non c'è limite al numero di Oggetti assegnati a un Alleato o a un Eroe. Quando l'Alleato o l'Eroe viene mosso o scartato, i suoi Oggetti vanno con lui."
+            },
+            {
+              "term": "Tornare a quattro carte",
+              "text": "Torni a quattro carte solo alla fine del tuo turno, anche se all'inizio del turno ne avevi meno di quattro."
             }
           ]
         }

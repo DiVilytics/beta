@@ -28,7 +28,7 @@
           "items": [
             { "term": "1. Move your Villain", "text": "Move your Villain Mover to a different location in your Realm. It can be any location that isn't locked, but you can't stay where you were." },
             { "term": "2. Perform actions", "text": "Perform the actions shown at your new location, in any order. Each symbol is one action, and every action is optional." },
-            { "term": "Covered actions", "text": "An action covered by a Fate card can't be performed until that card is moved or defeated. If an action at your location gets uncovered during your turn, you can perform it right away; if it gets covered before you've used it, you lose it." },
+            { "term": "Covered actions", "text": "An action covered by a Fate card can't be performed until that card is moved or discarded. If an action at your Villain's location gets uncovered during your turn, you can perform it right away, as long as your Villain is still there; if it gets covered before you've used it, you can't perform it." },
             { "term": "Where actions apply", "text": "Your Villain's location decides which actions you get, but the actions themselves can be used at any unlocked location in your Realm (for example, a Vanquish somewhere else)." },
             { "term": "3. Draw cards", "text": "At the end of your turn, if you have fewer than four cards, draw from your Villain deck until you have four. If you need to draw and your deck is empty, shuffle your discard pile to make a new deck. Then it's the next player's turn." }
           ]
@@ -41,9 +41,9 @@
             { "term": "Activate", "text": "Choose one Item or Ally in your Realm with the Activate symbol, pay its Activation Cost if it has one, and use its Activated Ability. The card stays in your Realm." },
             { "term": "Move an Item or Ally", "text": "Move one Item or one Ally to an adjacent location. Nothing can be moved into or out of a locked location, and an Item attached to an Ally or a Hero can't be moved on its own." },
             { "term": "Move a Hero", "text": "Move one Hero to an adjacent location, never into or out of a locked location." },
-            { "term": "Vanquish", "text": "Defeat one Hero using Allies that are already at the same location, with a total Strength equal to or higher than the Hero's. Use only the Allies you need: they go to your Villain discard pile, the Hero goes to your Fate discard pile, and any other Allies stay where they are." },
-            { "term": "Fate", "text": "Choose an opponent and reveal the top two cards of their Fate deck. Play one of them against that opponent, however you like, and discard the other to their Fate discard pile. A Hero goes to the top of any unlocked location in their Realm." },
-            { "term": "Fate Token", "text": "With four or more players, when you're targeted by a Fate action, take the Fate Token from the last player who was targeted. While you have it, nobody can target you." },
+            { "term": "Vanquish", "text": "Defeat one Hero using one or more Allies that are already at the same location, whose Strengths added together are equal to or higher than the Hero's. You choose which Allies to use: the ones you use go to your Villain discard pile, the Hero goes to your Fate discard pile, and any Allies you don't use stay where they are." },
+            { "term": "Fate", "text": "Choose an opponent and reveal the top two cards of their Fate deck. Play one of them against that opponent, deciding how its Ability is used, and discard the other face up to their Fate discard pile. A Hero goes to the top of any unlocked location in their Realm, covering that location's top actions." },
+            { "term": "Fate Token", "text": "Only in a game of five or six players: when you're targeted by a Fate action, take the Fate Token from the last player who was targeted. While you have it, nobody can target you with a Fate action." },
             { "term": "Discard Cards", "text": "Discard as many cards from your hand as you like, face up to your Villain discard pile. You don't draw right away: you draw back up to four at the end of your turn." }
           ]
         },
@@ -54,7 +54,7 @@
             { "term": "Heroes", "text": "The do-gooders, only in the Fate deck. A Hero is played covering the top of any unlocked location in an opponent's Realm, and the actions it covers stay unavailable until it's moved or defeated. If the Hero covering a location's actions is defeated, slide another Hero at that location down to cover them." },
             { "term": "Effects", "text": "One-time events, in both decks. Pay the Cost if there is one, do what the card says, then discard it." },
             { "term": "Items", "text": "In both decks. An Item from the Villain deck goes below any unlocked location, unless it says to attach it to an Ally (then you need an Ally to attach it to). An Item from the Fate deck is always attached to a Hero, so it can't be played if there's no Hero. Attached Items move and are discarded with their card." },
-            { "term": "Conditions", "text": "Played during an opponent's turn, as soon as the requirement on the card is met, without a Play a Card action. Do what it says and discard it. You don't draw a replacement until the end of your own turn, and the opponent's turn goes on." },
+            { "term": "Conditions", "text": "Played only during an opponent's turn, without a Play a Card action: as soon as the requirement on the card is met, you may play it, do what it says and discard it. You don't draw a replacement until the end of your own turn, and the opponent's turn goes on." },
             { "term": "Activated Abilities", "text": "Some Items and Allies have an Ability that only works when activated, shown by the Activate symbol. Each use takes an Activate action and the Activation Cost, if any, with no limit on how many times. An Ally with an Activated Ability that is used to Vanquish is discarded as usual." },
             { "term": "Cards at a location", "text": "There's no limit to how many cards can be at a location: overlap them so all are visible. A card's Ability is in effect for as long as the card is in the Realm. Some Villains have card types of their own, explained in their Villain Guide." }
           ]
@@ -93,7 +93,8 @@
             { "term": "Villain Mover", "text": "Your Villain Mover starts on your Villain's portrait, not on a location, so on your first turn you can move to any of your four locations." },
             { "term": "Decks", "text": "Both decks go to the left of your Realm: the Fate deck above the Villain deck, each with room for its discard pile." },
             { "term": "No locked locations", "text": "There are no Lock Tokens: every location is open from the start." },
-            { "term": "Other versions", "text": "The rulebook notes that other versions of Disney Villainous add a small setup variant (different starting Power by turn order, locked locations). The players decide which one to use." }
+            { "term": "No Fate Token", "text": "Introduction to Evil is for 2 to 4 players, so the Fate Token is never used: any opponent can always be targeted by a Fate action." },
+            { "term": "Other versions", "text": "The rulebook notes that the other versions of Disney Villainous use a slightly different setup (in the base game: starting Power by turn order, and Lock Tokens). The players decide which setup to use." }
           ]
         },
         {
@@ -106,7 +107,7 @@
         {
           "title": "Winning",
           "items": [
-            { "term": "Completing your Objective", "text": "As soon as a player completes their whole Objective, as described in their Villain Guide, the game ends and they win. It doesn't matter where their Villain Mover is or which Heroes are in their Realm. None of the four Objectives waits for the start of the turn." }
+            { "term": "Completing your Objective", "text": "As soon as a player completes their whole Objective, as described in their Villain Guide, the game ends and they win. It doesn't matter where their Villain Mover is or which Heroes are in their Realm. Unlike some Objectives in the base game, none of the four is checked only at the start of the turn." }
           ]
         },
         {
@@ -115,8 +116,10 @@
             { "term": "Effects", "text": "An Effect is in your Realm only while it's being resolved, and leaves it as soon as it's discarded. If you can't do what an Effect says, you can't play it." },
             { "term": "Discarding through a card", "text": "When a card tells you to discard, you don't need a Discard Cards action." },
             { "term": "Defeating or removing through a card", "text": "Card Abilities that let you defeat or remove a Hero don't need a Vanquish action and don't make you discard Allies." },
+            { "term": "What is in your Realm", "text": "Only the cards at the locations of your Board are in your Realm. The cards in your hand, in your decks and in your discard piles are not." },
             { "term": "Finding a card", "text": "When a card tells you to find a specific card, follow the card first. Otherwise look in this order: among the cards in play, in the discard pile, then in the deck (Villain or Fate), which you reshuffle after searching it." },
-            { "term": "Attached Items", "text": "There's no limit to how many Items can be attached to an Ally or a Hero. When the Ally or Hero moves or is discarded, its Items go with it." }
+            { "term": "Attached Items", "text": "There's no limit to how many Items can be attached to an Ally or a Hero. When the Ally or Hero moves or is discarded, its Items go with it." },
+            { "term": "Drawing back up", "text": "You draw back up to four cards only at the end of your turn, even if you had fewer than four at its start." }
           ]
         }
       ]
